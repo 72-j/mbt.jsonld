@@ -3387,3 +3387,35 @@ wbtest 面缺省跑）；coverage caret 口径 258 役前役后 Δ=0。
 **余账（候令）**：① 上游 #t0133 重复条目疣可报 issue（PR#733 双 commit 进
 merge，json-ld-api main manifest）；② CHANGELOG `## 0.1.5` + 版本拨新 +
 发版链（发版令时——本役两真缺陷为行为面变更，发版价值立）。
+
+### 9.10 CI 触发面收紧役（v0.1.4 假红根除；2026-12-05 用户令「github 提示action 静态有失败 修正 涟漪」）
+
+**症状**：github mirror（72-j/mbt.jsonld）run #14@6c90d3d88（v0.1.4 tag
+指向体，11 月 run #9 曾绿）静态门+3 OS 测试腿全红；master af01ac3 同期绿。
+
+**根因（本地 worktree 复现实锤）**：`git push github --tags` 重递旧 v0.1.4
+→ 旧码 + 今值 latest 工具链再 CI。0.1.20261126 链新增 `unused_package`
+[0029] 警告，v0.1.4 的 cmd/main/moon.pkg 裸 import `moonbitlang/async`
+（与 async/fs 并列、本体未用）撞警告 → `--deny-warn` 升红。master 免疫 =
+400b7a0（rc1 涟漪役）已摘裸条；v0.1.4 码体不可改（已发版 tag 指向锚）。
+
+**修法（fbe236f）**：触发面收紧——`on.push` 限 `branches: ["**"]`（tag
+推送不匹配 branch 过滤=天然不触发）+ workflow_dispatch 手跑备用。tag 腿
+纯冗余（tag 指向的 commit 在 master 推送腿已覆盖 CI）。known_good tripwire
+拨 0.1.20261126（0.1.5 发版链实测值）。修后 fbe236f CI 全绿实证。
+
+**钉版不可行定谳**：官方分发桶 cli.moonbitlang.com 版本化工件**全 403**
+（binaries/&lt;ver&gt;/ 与 cores/core-&lt;ver&gt;，唯 latest/nightly 两通道可取
+206 实测）；installer `[VERSION]` 帮助文本=陈账；官方 setup action 未出
+（moonbit-docs#956 仍为请求）。链漂移只能 tripwire+触发面收紧兜。
+
+**历史红跑处置**：run #14 无法回绿——re-run 用旧 ref 自带 workflow/action
+副本（同码同链仍红）；tag 重写=发版锚禁动；跑记录删除需 gh auth（未登录）。
+留册=诚实史（旧 tag 上的链漂移记录，master 绿）。三选项入账候令：留册
+（荐）/gh auth 后删跑记录/仅摘 mirror 侧 v0.1.4 tag。
+
+**涟漪账（候令，12 仓 13 workflow 同病）**：vox1000/moonttl×2/moonswim/
+mooncmd/sparql/moonnat/moonxml/moonrdfs/moonkcp/moongard/moonrelay +
+主仓 bitbang（copilot-setup-steps.yml）均裸 `push:` 触发 + latest 无钉
+setup-moon——旧 tag 重推假红类全暴露。同方修法=触发面 branches 化一行；
+钉版同死不可行。
