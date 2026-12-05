@@ -581,33 +581,184 @@ fn nq_canonical_number(lexeme : String, forced_double : Bool) -> (String, Bool) 
 }
 
 ///|
-/// 语言标签良构校验（RFC 3066 形——REC §6.4）：段 '-' 分隔、首段全 ALPHA
-/// （1..8）、余段字母数字（1..8）；非法 ⇒ 三元组弃（#twf05 oracle："a b" →
-/// 空 dataset）
+/// 语言标签良构校验（RFC 5646 lang-tag 文法轴——REC §8.2.2「@language 非良构
+/// ⇒ return null」；BCP47 §2.2.9 well-formed = 文法匹配，不含注册表 valid
+/// 轴）。非法 ⇒ 三元组弃（#twf05 oracle："a b" → 空 dataset）。对拍基准 =
+/// wooorm/bcp-47 2.1.1（commit 24bf878）：92 正例全过 + 负例六警告族转录 +
+/// 3130 例镜像×活 oracle 随机互证——唯一分歧族=尾段 x 无内容（"en-x"），
+/// bcp-47 过收，本实现按 ABNF privateuse 须 1* 子段拒；singleton 重复不拒
+/// （ABNF 无此限，§2.2.6 唯一性属语义项——与 bcp-47 一致）。
 fn nq_valid_langtag(tag : String) -> Bool {
-  let mut seg_len = 0
-  let mut seg_index = 0
+  // 切分预检：'-' 分段；段空 ⇒ 拒（"a--b"/"en-"/"-en"）；字符域 ASCII
+  // 字母数字（大小写折叠小写）；段长 >8 ⇒ 拒（RFC 5646 各成分上限 8）
+  let segs : Array[String] = []
+  let mut cur = StringBuilder()
+  let mut count = 0
   for ch in tag {
     if ch == '-' {
-      if seg_len == 0 || seg_len > 8 {
+      if count == 0 {
         return false
       }
-      seg_index += 1
-      seg_len = 0
+      segs.push(cur.to_string())
+      cur = StringBuilder()
+      count = 0
     } else {
-      let is_alpha = (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z')
-      let is_digit = ch >= '0' && ch <= '9'
-      let ok = if seg_index == 0 { is_alpha } else { is_alpha || is_digit }
-      if !ok {
+      let lower = if ch >= 'A' && ch <= 'Z' {
+        (ch.to_int() + 32).to_char().unwrap()
+      } else {
+        ch
+      }
+      if !((lower >= 'a' && lower <= 'z') || (ch >= '0' && ch <= '9')) {
         return false
       }
-      seg_len += 1
-      if seg_len > 8 {
+      cur.write_char(lower)
+      count += 1
+      if count > 8 {
         return false
       }
     }
   }
-  seg_len > 0 && seg_len <= 8
+  if count == 0 {
+    return false
+  }
+  segs.push(cur.to_string())
+  nq_langtag_ok(segs)
+}
+
+///|
+/// 段级结构判定（RFC 5646 lang-tag 文法；segs 已由切分预检保证：非空、
+/// ASCII 小写字母数字、段长 1..8）：grandfathered 全清单 → 私有使用整 tag
+/// （x-…）→ 语言 [extlang] [script] [region] *variant *extension
+/// [privateuse]；任一位外残段 ⇒ 拒
+fn nq_langtag_ok(segs : Array[String]) -> Bool {
+  let n = segs.length()
+  // grandfathered（§2.2.8 irregular+regular 全清单；切分期已小写折叠）
+  let joined = StringBuilder()
+  for i, seg in segs {
+    if i > 0 {
+      joined.write_char('-')
+    }
+    joined.write_string(seg)
+  }
+  match joined.to_string() {
+    "en-gb-oed"
+    | "i-ami"
+    | "i-bnn"
+    | "i-default"
+    | "i-enochian"
+    | "i-hak"
+    | "i-klingon"
+    | "i-lux"
+    | "i-mingo"
+    | "i-navajo"
+    | "i-pwn"
+    | "i-tao"
+    | "i-tay"
+    | "i-tsu"
+    | "sgn-be-fr"
+    | "sgn-be-nl"
+    | "sgn-ch-de"
+    | "art-lojban"
+    | "cel-gaulish"
+    | "no-bok"
+    | "no-nyn"
+    | "zh-guoyu"
+    | "zh-hakka"
+    | "zh-min"
+    | "zh-min-nan"
+    | "zh-xiang" => return true
+    _ => ()
+  }
+  // 私有使用整 tag：x + ≥1 段（"x" 单段 ⇒ 拒）
+  if segs[0] == "x" {
+    return n >= 2
+  }
+  // 主语言：2-8 位全字母（1 位 ⇒ 拒——"e-GB" 族）
+  let lang_len = segs[0].length()
+  if lang_len < 2 || !nq_lt_all_alpha(segs[0]) {
+    return false
+  }
+  let mut i = 1
+  // extlang：仅 2-3 位主语言后；≤3 段、每段恰 3 字母（第 4 段 ⇒ 位外
+  // 残段拒——"aa-bbb-ccc-ddd-eee"）
+  if lang_len <= 3 {
+    let mut ext = 0
+    while i < n && segs[i].length() == 3 && nq_lt_all_alpha(segs[i]) && ext < 3 {
+      i += 1
+      ext += 1
+    }
+  }
+  // script：恰 4 字母，至多 1 段（第 2 段成残段拒——"en-Latn-Latn"）
+  if i < n && segs[i].length() == 4 && nq_lt_all_alpha(segs[i]) {
+    i += 1
+  }
+  // region：2 字母或 3 数字，至多 1 段（"en-US-US" 残段拒）
+  if i < n {
+    let r = segs[i]
+    if (r.length() == 2 && nq_lt_all_alpha(r)) ||
+      (r.length() == 3 && nq_lt_all_digits(r)) {
+      i += 1
+    }
+  }
+  // variant：5-8 位，或 4 位数字起头（§2.2.5 字面语义——"aa-1111"）
+  while i < n {
+    let v = segs[i]
+    let vl = v.length()
+    let is_variant = if vl >= 5 {
+      true
+    } else if vl == 4 {
+      v[0] >= 48 && v[0] <= 57
+    } else {
+      false
+    }
+    if !is_variant {
+      break
+    }
+    i += 1
+  }
+  // extension：singleton（1 位、≠x）+ ≥1 段 2-8 位内容（空扩展拒——
+  // "en-a"/"en-a-b"；singleton 重复各成组不拒——"en-a-xx-a-yy"）
+  while i < n && segs[i].length() == 1 && segs[i] != "x" {
+    i += 1
+    if i >= n || segs[i].length() == 1 {
+      return false
+    }
+    while i < n && segs[i].length() >= 2 {
+      i += 1
+    }
+  }
+  // privateuse 尾：x + ≥1 段（"en-x" 无内容 ⇒ 拒——ABNF privateuse 须
+  // 1* 子段；bcp-47 2.1.1 此处过收=预演对拍唯一分歧族）
+  if i < n && segs[i] == "x" {
+    i += 1
+    if i >= n {
+      return false
+    }
+    i = n // 内容段已全过切分预检（1-8 位）——直吞
+  }
+  i == n
+}
+
+///|
+/// 段全 ASCII 小写字母（切分折叠后）
+fn nq_lt_all_alpha(seg : String) -> Bool {
+  for ch in seg {
+    if !(ch >= 'a' && ch <= 'z') {
+      return false
+    }
+  }
+  true
+}
+
+///|
+/// 段全数字
+fn nq_lt_all_digits(seg : String) -> Bool {
+  for ch in seg {
+    if !(ch >= '0' && ch <= '9') {
+      return false
+    }
+  }
+  true
 }
 
 ///|

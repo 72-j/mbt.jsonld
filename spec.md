@@ -3262,3 +3262,39 @@ N-Quads 解析/发射双面 + fromRDF 节点图构建皆在同包）。**开工 
   验收判据：基线 158–165ms + 线性锚 1.94×/倍增 + 红线（>10% 超带或倍增
   >2.5×）；「探针协议 = 语料+计时+基线三合一」勘正入册（J2 542ms 三项全异
   只作历史注脚，批6 数字全出自自含对照）。**役P1 收官（十场景，靶单零）。**
+
+### 9.7 langtag 良构收紧役（BCP47 §2.2.9 对拍；2026-12-05 用户令「修正 加油」）
+
+**根型 = nq_valid_langtag 欠严**：旧实现自记「RFC 3066 形」松段形（段 0 全
+α 1..8 + 余段 alnum 1..8）⊋ BCP47 well-formed。规范真源（REC 实文，
+www.w3.org/TR/json-ld-api/ 直取）：§8.2.2（toRDF 字面量生成）「@language
+非良构 ⇒ return null」=**唯一硬面**（弃句不报错=#twf05 行为）；轴 = BCP47
+§2.2.9 Classes of Conformance 的 **well-formed**（RFC 5646 lang-tag ABNF
+匹配），非注册表 valid 轴；expand/compact 侧（§4.1.2/§4.2.2/§5.1.2）=
+SHOULD warn 不中断，不在本役射程。旧注释「REC §6.4」引文失准随役拨正。
+
+**预演对拍（开工前实跑，python 镜像 × 活 oracle node shim 驱 bcp-47
+lib/parse.js）**：3130 例（92 fixtures 语料 + 定向探针 + 3000 随机）仅 1
+分歧族——尾段 x 无内容（"en-x"）：bcp-47 过收（其 privateuse while 空转
+即过，parse.js:334-356），ABNF `privateuse = "x" 1*("-" 1*8alphanum)` 明须
+≥1 子段 ⇒ **bcp-47 侧 bug 入分歧账，本实现拒**。singleton 重复不拒
+（"en-a-xx-a-yy"——ABNF 无此限，§2.2.6 唯一性属语义项，与 bcp-47 一致）。
+七分歧探针旧门全收=本应弃句却出三元组的违约输出：e-GB（1 位主语言）/
+en-a、en-a-b（扩展内容 <2）/en-Latn-Latn、en-US-US（位重复残尾）/en-1
+（1 位段无归属）/yue-Hants-419（现实形笔误：Hants 成 variant、region 滞后）。
+
+**修法**：nq_valid_langtag 重写（切分预检：段空/字符域/段长 ≤8 折叠小写 +
+段级结构判定 nq_langtag_ok：grandfathered 26 全清单 → 私有使用整 tag →
+语言[extlang ≤3 仅 2-3 位主语言后][script][region]*variant*extension
+[privateuse]、残尾拒）。**行为变更面**：收紧单向（旧收新拒），唯一直达套件
+罐 #twf05（"a b"）新旧同拒零冲突；framing 面单字符 @language（P/Q/R/l/r）
+不走 toRDF 门零涉（预扫实证）。
+
+**对拍基准与语料**：wooorm/bcp-47 2.1.1（.bak 快照 commit 24bf878，MIT；
+**oracle 选项律 = {normalize:false}**——默认 true 会重写 i-klingon→tlh 吃
+期望轴，fixtures 即 normalize:false 生成）。测试牙（wbtest，不入 coverage
+口径）：92 正例全单 sweep（计数 pin 92）+ 负例 22（六警告族转录 + 位序族 +
+切分预检族 + 分歧账钉）+ 边例 10（大小写折叠/singleton 重复/私有使用 1 位
+内容/短 variant 反直觉正例/5-8 位主语言后无 extlang 位）。全模块 552/552
+绿；coverage 未覆盖行役前役后同值 258（Δ=0，口径漂移勘定见
+coverage-baseline.txt 2026-12-05 注记）。

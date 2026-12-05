@@ -510,3 +510,10 @@ C2-F1 裁定（2026-10-09，用户拍：**明列口径，不立案**）：裸 au
 候选缺口**，明列于此；钉已留（C2-F1 行为钉，改动即红），修法须同笔更新
 该钉；触发条件 = **消费端出现该形**（真实 workload 以裸 authority base 作
 压缩往返）⇒ 届时立修法批。套件无此形故未红，不属 [未闭]（非事故）。
+  2026-12-05 langtag 良构收紧役注记（口径漂移勘定，非本役回归）：旧口径命令
+    （analyze 无格式旗）现役 toolchain 下挂——expand_standard.mbt 报 2 条
+    parser diagnostic，caret 为唯一可跑格式（`moon coverage analyze -p
+    thy1016/jsonld -- -f caret`），其「no test coverage」行计 **258**：役前
+    （HEAD=400b7a0，pathspec stash 复测）与役后同值 ⇒ 本役 Δ=0（新码
+    nq_valid_langtag/nq_langtag_ok/nq_lt_* 全覆盖零未覆盖）。258−235=+23
+    系 0.1.4（2026-11-06）后未复测的陈账漂移，非本役引入；棘轮换带候令。
