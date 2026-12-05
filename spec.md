@@ -3298,3 +3298,54 @@ en-a、en-a-b（扩展内容 <2）/en-Latn-Latn、en-US-US（位重复残尾）/
 内容/短 variant 反直觉正例/5-8 位主语言后无 extlang 位）。全模块 552/552
 绿；coverage 未覆盖行役前役后同值 258（Δ=0，口径漂移勘定见
 coverage-baseline.txt 2026-12-05 注记）。
+
+### 9.8 上游套件勘定役（对拍价值评审；2026-12-05 用户令「勘定 评审对拍价值 加油」）
+
+**勘定题**：GitHub 上游 W3C 官方套件（用户报称 json-ld org 名下
+json-ld-api/json-ld-framing 两仓，按 expand/compact/flatten/toRdf/fromRdf/
+normalize/remote-doc/error 分目录）相对本仓钉死快照的漂移量与升级对拍价值。
+
+**真源勘正三则**：① 套件真仓在 **w3c org 非 json-ld org**——
+`w3c/json-ld-api` 与 `w3c/json-ld-framing`（json-ld org 名下同名仓 API 404，
+该 org 主营 json-ld.org 站点）；本仓快照归属实证：ffdb326（2026-08-12）与
+3bf782ba（2026-06-09）均为 w3c org 仓在册 commit。② 套件**无独立 error/
+目录**——负例=各 manifest 内联 NegativeEvaluationTest 条目（本地快照目录
+学一致：compact/expand/flatten/fromRdf/html/remote-doc/toRdf 七目录）。
+③ **无 normalize/ 目录**——canonicalization 测试面已独立成 w3c/rdf-canon
+仓套件=本仓已消费 86 罐 @ 15619df2（§9.3 路线 A 已落地件）。
+
+**漂移普查（2026-12-05 GitHub API 直连实测；代理死径已绕）**：
+
+| 仓 | 本仓快照 | 上游 main 态 | tests/ 漂移 |
+|---|---|---|---|
+| w3c/json-ld-api | ffdb326（2026-08-12） | 2026-11-18（其后 24 commit） | **+5 manifest 条目**（expand t0132/t0133×2/tdi13、toRdf tdi13、compact tc0115）+ remote-doc manifest 措辞改（#687，圈外面）+ .html 报告再生成若干 |
+| w3c/json-ld-framing | 3bf782ba（2026-06-09） | main HEAD=快照，零漂移 | 0（2026-11-14 push 为非 main 面） |
+| w3c/rdf-canon | 15619df2（2026-02-24） | 2026-11-14（3 commit：CI Ruby3.4+实现报告×2） | 0 |
+
+**上游疣**：expand-manifest 现 **#t0133 条目重复**（PR #733 daenney 分支双
+commit 各加一条都进 merge）——上游 manifest 计数 389=385+3 真罐+1 重复；
+快照纪律=字节保真照收，suite_expand_test pin 拨 385→389 时注记即可（可顺手
+报上游 issue）。
+
+**新罐定性（全 PositiveEvaluationTest；全 commit 面纯增量 add、零存量 expect
+改动 ⇒ 无 errata 翻案，552 绿基线零结构风险）**：
+1. expand #t0132「@base does not expand property keys」（#686）：@type 相对
+   IRI 走 @base 展开（out=vocab/base/Thing）、未映射属性键不走 @base（vocab
+   轴专属，误走者出假属性 IRI）；
+2. expand #t0133「type mapping 压过默认 @language」（#733）：typed term 出
+   @type 值对象且不加默认语言（防非法双成员值对象）；"und" 良构与新 BCP47
+   门（§9.7）零涉；
+3. expand/toRdf #tdi13「默认 @direction 穿 scoped context 继承」（#727）：
+   局部上下文无 @direction 即继承外层 en+rtl；toRdf 侧 option
+   rdfDirection=i18n-datatype、normative:false，出 `i18n#en_rtl` 数据类型
+   ——机器面已有 di01-12 存量全绿=继承/选项机制在位；
+4. compact #tc0115「空数组+candidate selection」（#703/707 redo）：空数组值
+   无 @list ⇒ @list 容器 term 不入 IRI 压缩候选 ⇒ 属性保持全形 IRI。
+
+**对拍价值裁定：高信噪比、低成本、零翻案险，值做**——五罐皆真实实现分歧
+回流（PR 源=实现厂商 daenney/skydudie/kphrx 踩坑沉淀），每罐一独立语义刃
+（@base 作用域/type·language 优先级/direction 继承/压缩候选选取）；升级=
+快照换件+SHA256SUMS 再钉+suite_*_test pin 同笔拨（expand 385→389 含重复
+注记、toRdf 467→468、compact 246→247）+新罐基线文件；即 §9.3 候选清单
+「套件版本推进役」开工弹药已齐。**候拍**（预计新罐过/挂全数进基线文件，
+挂面=真缺陷候选非套件错）。
