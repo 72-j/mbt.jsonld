@@ -499,8 +499,9 @@ expand_standard/to_rdf 手写钩子），**不是模型 vs 引擎**——J2/J3 �
 - 共享库：TOML 读、代码 emit、测试 harness
 - 不共享：schema 语义、生成器框架、FSM 形状
 - 复核面：新增 "JSON-LD 一致性面"
-- 套件：W3C json-ld-api @ `ffdb326` 自包含于本目录 `.rdf-tests/json-ld-api/`
-  （`.rdf-tests/SHA256SUMS` 钉版 2626 件；路径以本目录为仓根——将来独立出项目整目录随迁）；
+- 套件：W3C json-ld-api @ `fd4f7eb` 自包含于本目录 `.rdf-tests/json-ld-api/`
+  （`.rdf-tests/SHA256SUMS` 钉版 2637 件；推进役 2026-12-05 ffdb326 → fd4f7eb，
+  §9.9；路径以本目录为仓根——将来独立出项目整目录随迁）；
   一致性基线 = `consistency-baseline.txt`（统计中未设阈值）
 
 ## 7 与调研卷（bangto/jsonld）的差异对照（勘定 2026-09-25）
@@ -634,8 +635,9 @@ expand_standard/to_rdf 手写钩子），**不是模型 vs 引擎**——J2/J3 �
 
 ### 8.37 J5 立案（复核面/一致性面——立案不排期，2026-09-29）
 照 §6「复核面：JSON-LD 一致性面」六步走。**复现命令钉（第三方可执行口径）**：
-- **套件版本**：W3C json-ld-api @ `ffdb326`（`.rdf-tests/SHA256SUMS` 钉版
-  2626 件；自包含于 `jsonld/.rdf-tests/json-ld-api/`，路径以本目录为仓根）
+- **套件版本**：W3C json-ld-api @ `fd4f7eb`（`.rdf-tests/SHA256SUMS` 钉版
+  2637 件；自包含于 `jsonld/.rdf-tests/json-ld-api/`，路径以本目录为仓根；
+  推进役 2026-12-05 ffdb326 → fd4f7eb，§9.9）
 - **前置**：clone 本仓到任意路径（仓根 = 含 moon.mod 的目录）
 - **命令**：`moon clean && moon test --deny-warn`（仓根执行）
 - **target**：**显式 `--target native`**（不跟随 moon.mod preferred_target
@@ -730,7 +732,7 @@ expand_standard/to_rdf 手写钩子），**不是模型 vs 引擎**——J2/J3 �
     ——无判定面的落码 = 无通过口径的黑箱）。「双路线」是**决策树**
     不是「两条都可选的并列项」——不做勘测就落码 = 违反本判据
 12. **依赖外·复现环境三锚勘定（2026-09-29 拆分，三者漂移理由不同）**：
-    ① **套件语料锚**——ffdb326 + SHA256SUMS 2626 件（语料变 = 判定语料变，
+    ① **套件语料锚**——fd4f7eb + SHA256SUMS 2637 件（语料变 = 判定语料变，
     单独钉于本节头）；② **mooncakes 依赖钉**——moon.mod import 版本行
     （本实现面实际 import：moonbitlang/async@0.21.0 + core（工具链捆绑）+
     bitbang/skelgen 本仓包；thy1016/moonttl@0.2.2 等其余 import 行与本实现面
@@ -3349,3 +3351,39 @@ commit 各加一条都进 merge）——上游 manifest 计数 389=385+3 真罐+
 注记、toRdf 467→468、compact 246→247）+新罐基线文件；即 §9.3 候选清单
 「套件版本推进役」开工弹药已齐。**候拍**（预计新罐过/挂全数进基线文件，
 挂面=真缺陷候选非套件错）。
+
+### 9.9 套件版本推进役（ffdb326 → fd4f7eb；2026-12-05 用户令「推进役 加油」）
+
+**役面**：§9.8 勘定的上游漂移落地——快照换件+钉面三处同笔+新罐全收+真缺陷
+两修。零删零暗改（19 文件 = 11 新罐件 + 8 manifest 触面），git clone 直连
+取件（代理死径后 git 协议直连可用，新网络态入册）。
+
+**钉面同笔三处**：`consistency-baseline.txt`（commit/2637 件/expand 389[280正
+109负]/toRdf 468[346正106负16句法]/857 全绿 + 复核注记）+ spec §6/§8.37/§9.x
+三活锚 + harness 三件 pin 拨（expand 385→389 三钉/compact plain 245→246/
+toRdf 467→468 双钉）；`suite-review.txt` 头表再生（八面自报行）。
+
+**新罐五条全收**（t0132/t0133 天然绿；tdi13 双面+compact #t0115 经真缺陷
+两修转绿——**勘定的「预判挂面」全数兑现，零套件错零误报**）：
+
+- **修一（expand/toRdf 双面解锁 #tdi13）**：`process_context` 默认
+  @language/@direction 起手 `None` 丢继承——REC 4.1.2 步 2 "Initialize
+  result to the result of **cloning active context**"，与 vocab/base 的
+  克隆语义（3422-3423 有继承）不对称；改为起手继承 active、显式 null 清除/
+  串覆盖三态由主循环两臂承担。缺陷为**潜伏态**（di01-09 只测单层默认，无
+  穿 scoped context 的缺键继承罐），tdi13 首揭。
+- **修二（compact #t0115）**：空数组值出键臂（#t0004 oracle 臂）键取
+  cand_tds[0] 无值兼容检查——REC 6.2 IRI Compaction 对 value=[]（非 map）
+  走 otherwise 支 containers=[@set,@none,@index,@index@set]，**@list 容器
+  term 不入选**；exact 褫夺后 compact_iri_word 前缀步被撞词守门拦
+  （candidate "ex:prop" 为在册 term 且 value 非 null 无豁免句）⇒ 保全形
+  IRI。修法=空值臂候选循环跳过 `container is Some(List)`。**勘误笔**：先落
+  compact_property_pair 过滤=死码（该函数恒收 `[v]` 单值永非空——coverage
+  263[+5] 揪出），回退后 258 Δ=0；真修只在 1979 空值臂。
+
+**回归面**：`moon test` 缺省 552/552 全绿（-p 定向形 538 = 老缩水门口径，
+wbtest 面缺省跑）；coverage caret 口径 258 役前役后 Δ=0。
+
+**余账（候令）**：① 上游 #t0133 重复条目疣可报 issue（PR#733 双 commit 进
+merge，json-ld-api main manifest）；② CHANGELOG `## 0.1.5` + 版本拨新 +
+发版链（发版令时——本役两真缺陷为行为面变更，发版价值立）。

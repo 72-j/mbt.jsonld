@@ -50,6 +50,11 @@ async test "compact suite harness: manifest-driven buckets" {
     "#tp003", "#tp004", "#tp005", "#tp006", "#tp007", "#tp008", "#tpi01", "#tpi02",
     "#tpi03", "#tpi04", "#tpi05", "#tpi06", "#tpr01", "#tpr02", "#tpr03", "#tpr04",
     "#tpr05", "#ts001", "#ts002", "#tr001", "#tr002",
+    // —— 套件版本推进批（2026-12-05，ffdb326 → fd4f7eb；spec §9.9）——
+    // #t0115（PR#703/707 redo，specVersion 1.1）：空数组值 + candidate
+    // selection——值无 @list ⇒ @list 容器 term 不入 IRI 压缩候选 ⇒ 属性保持
+    // 全形 IRI（ex:id 压缩、http://example.org/prop 不压缩）
+    "#t0115",
   ]
   let deferred : Array[String] = []
   let plain : Array[String] = []
@@ -141,7 +146,7 @@ async test "compact suite harness: manifest-driven buckets" {
   // jsonld.js 对 specVersion=1.0 的 compact 例整体跳过。定性 = **版次越界排除**
   // （非缺口非分叉），证据三件见 spec.md §8.91.1。
   assert_eq(deferred.length(), 1)
-  assert_eq(plain.length(), 245)
+  assert_eq(plain.length(), 246)
   // 复核面自报行（J4；suite-review.txt 抽取源——勿改格式）
   println(
     "[compact] entries=\{sequence.length()} plain=\{plain.length()} deferred=\{deferred.length()}",

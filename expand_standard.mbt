@@ -3557,9 +3557,14 @@ impl ContextProcessor for StandardExpander with fn process_context(
       // 保护位）：1.0 模式非法（先验，与 @propagate 同门）；非布尔 → invalid
       // @protected value
       let mut protected_default = false
-      // 默认语言/方向（丙批——@language/@direction 臂）
-      let mut default_language : String? = None
-      let mut default_direction : String? = None
+      // 默认语言/方向（丙批——@language/@direction 臂）。起手 = **继承 active**
+      //（REC 4.1.2 步 2 "Initialize result to the result of cloning active
+      // context"——与上方 vocab/base 同克隆语义；缺键保持、显式 null 清除、
+      // 串覆盖三态见主循环两臂）——旧起手 None 丢继承：scoped/嵌套 context
+      // 未声明 @language/@direction 时外层默认被吞（#tdi13 首揭：en+rtl 不入
+      // publisher 值内嵌字面量；推进役 2026-12-05）
+      let mut default_language : String? = active.default_language
+      let mut default_direction : String? = active.default_direction
       for pair in pairs {
         if pair.0 is "@propagate" {
           if options.processing_mode is JsonLd10 {

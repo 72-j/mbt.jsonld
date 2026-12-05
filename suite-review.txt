@@ -26,10 +26,10 @@
 #     IRI 规则链、JCS、RDFC-1.0、SHA-256/384、HTML 抽取等）；④ **性能面**（性能役两笔的实测
 #     对照记录在 todo §J2，不设门槛）。
 [canon] entries=86 plain=86 deferred=0
-[compact] entries=246 plain=245 deferred=1
-[expand] entries=385 plain=385 deferred=0
+[compact] entries=247 plain=246 deferred=1
+[expand] entries=389 plain=389 deferred=0
 [flatten] entries=58 plain=58 deferred=0
 [frame] entries=92 plain=92 deferred=0
 [fromRdf] entries=54 plain=54 deferred=0
 [html] entries=50 plain=50 deferred=0
-[toRdf] entries=467 plain=467 deferred=0
+[toRdf] entries=468 plain=468 deferred=0

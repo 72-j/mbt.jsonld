@@ -1,27 +1,28 @@
 # JSON-LD 一致性基线（consistency baseline）
 # 用途：W3C json-ld-api 套件一致性基线（J0 立账，2026-09-25）
 # 状态：统计中，未设阈值（非红门；棘轮阈值待 J1 有首个能跑的骨架后再议——门不开即红纪律）
-# 快照：W3C json-ld-api @ ffdb326121ea89b7b8280e76a5caea923834bcef（tests 目录，2026-08-04 版）
-# 口径四注脚：套件版本 = ffdb326（本文件字段）；冷缓存 / target / 探针协议自 J1 实现起随读数记录
+# 快照：W3C json-ld-api @ fd4f7eb41f679fb73a54923143c473c3a1d06093（tests 目录，2026-11-18 版；
+#   推进役 2026-12-05 ffdb326 → fd4f7eb，spec §9.9）
+# 口径四注脚：套件版本 = fd4f7eb（本文件字段）；冷缓存 / target / 探针协议自 J1 实现起随读数记录
 #   （实现未起，暂不适用；manifest 驱动计数即当前探针口径）
 # 复现命令（仓根 = 本模块根，即含 moon.mod 的目录）：
 #   sha256sum -c .rdf-tests/SHA256SUMS
-#   grep -c '"@id": "#t' .rdf-tests/json-ld-api/expand-manifest.jsonld    # 385
-#   grep -c '"@id": "#t' .rdf-tests/json-ld-api/toRdf-manifest.jsonld     # 467
+#   grep -c '"@id": "#t' .rdf-tests/json-ld-api/expand-manifest.jsonld    # 389
+#   grep -c '"@id": "#t' .rdf-tests/json-ld-api/toRdf-manifest.jsonld     # 468
 #   grep -o '"jld:PositiveEvaluationTest"\|"jld:NegativeEvaluationTest"\|"jld:PositiveSyntaxTest"' \
-#     .rdf-tests/json-ld-api/expand-manifest.jsonld | sort | uniq -c      # 276 / 109
+#     .rdf-tests/json-ld-api/expand-manifest.jsonld | sort | uniq -c      # 280 / 109
 
-suite_commit = ffdb326121ea89b7b8280e76a5caea923834bcef
-files_pinned = 2626
-expand_entries = 385
-expand_positive = 276
+suite_commit = fd4f7eb41f679fb73a54923143c473c3a1d06093
+files_pinned = 2637
+expand_entries = 389
+expand_positive = 280
 expand_negative = 109
-tordf_entries = 467
-tordf_positive = 345
+tordf_entries = 468
+tordf_positive = 346
 tordf_negative = 106
 tordf_positive_syntax = 16
-cases_total = 852
-passed = 852
+cases_total = 857
+passed = 857
 failed = 0
 not_implemented = 0
 
@@ -50,3 +51,13 @@ not_implemented = 0
 #   （棘轮 ≤ 235 只降不升；役C5 换带 2026-10-09——C1–C3 战役 689→237 活线
 #     清零后锁到实测，役P1 码变 −2 后 C5 复测 235 同笔换带；沿革 2026-10-06 复测 606）。
 # 重评估条件：若另立 JSON-LD 1.0 引擎一致性口径时，按 review.md §1.2 重估（1.1 口径下不重估）。
+
+# 复核（2026-12-05，套件版本推进役——ffdb326 → fd4f7eb，spec §9.9）：
+#   快照换件 19 文件（11 新罐件 + 8 manifest 触面）、SHA256SUMS 同笔再钉
+#   （api 段 2626 → 2637，全量 3079/3079 校验绿）。expand 389/389（+4 = #t0132/
+#   #t0133/#tdi13 + 上游 #t0133 重复条目疣照收——PR#733 双 commit 进 merge）、
+#   toRdf 468/468（+#tdi13）。连带真缺陷两修（零回归，552/552 全绿、coverage
+#   caret 258 Δ=0）：① 默认 @language/@direction 穿 scoped context 继承
+#   （process_context 起手克隆 active——REC 4.1.2 步 2，旧起手 None 丢继承）；
+#   ② 空数组值 IRI 压缩候选排除 @list 容器 term（REC 6.2 value=[] containers
+#   不含 @list；前缀步撞词守门随之保全形 IRI）。

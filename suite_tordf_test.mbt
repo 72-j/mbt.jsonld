@@ -80,6 +80,10 @@ async test "toRdf suite harness: judge ready, all deferred pre-J3.1" {
     "#tjs15", "#tjs16", "#tjs17", "#tjs18", "#tjs19", "#tjs20", "#tjs21", "#tjs22",
     "#tjs23", "#t0118", "#tdi09", "#tdi10", "#tdi11", "#tdi12", "#te075", "#te014",
     "#te036", "#te108", "#tin06",
+    // —— 套件版本推进批（2026-12-05，ffdb326 → fd4f7eb；spec §9.9）——
+    // #tdi13（PR#727）：option rdfDirection=i18n-datatype、normative:false——
+    //   默认 @direction 穿 scoped context 继承后出 i18n#en_rtl 数据类型字面量
+    "#tdi13",
   ]
   let deferred : Array[String] = []
   let plain : Array[String] = []
@@ -184,13 +188,14 @@ async test "toRdf suite harness: judge ready, all deferred pre-J3.1" {
       deferred.push(id)
     }
   }
-  // pin 闭合：桶总和 == 普查数（467 = 345 正 + 106 负 + 16 句法——spec §8.1）
+  // pin 闭合：桶总和 == 普查数（468 = 346 正 + 106 负 + 16 句法；推进役
+  // 2026-12-05 +1 = #tdi13，见 migrated 末批注记）
   assert_eq(deferred.length(), 0)
-  assert_eq(plain.length(), 467)
+  assert_eq(plain.length(), 468)
   // 复核面自报行（J4；suite-review.txt 抽取源——勿改格式）
   println(
     "[toRdf] entries=\{sequence.length()} plain=\{plain.length()} deferred=\{deferred.length()}",
   )
-  assert_eq(parsed_ok + parse_err, 467)
+  assert_eq(parsed_ok + parse_err, 468)
   assert_true(parse_err == 0)
 }

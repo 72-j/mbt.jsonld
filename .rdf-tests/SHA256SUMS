@@ -1,8 +1,8 @@
 a13d29acf165699ae8c57ef9eac2f489560d2753dd84a684c735a4c7c7a15d64  .rdf-tests/json-ld-api/LICENSE.md
 faf6200edeaece5158ebbdc99d4f1e5b78ef76d2fe12869fdfcff4cc4dad1ec7  .rdf-tests/json-ld-api/README.md
 e91eb802bd56474867c8275a752854998a69c2558dfdfd7b0f2d30a5ae0cf22e  .rdf-tests/json-ld-api/Rakefile
-2d5364cd29495a0c455a16936510f2532abe284ea0cb1d5c8d7f9c694a9263fe  .rdf-tests/json-ld-api/compact-manifest.html
-e5a45ab71ce22b022f0dae91019cb7bb3bd4665708dbaf14e69dfbd716fb03bb  .rdf-tests/json-ld-api/compact-manifest.jsonld
+e90bafd90499c5298f1a49e04f8baf19fe4a58e038e07970ae992e68f9859c78  .rdf-tests/json-ld-api/compact-manifest.html
+32579686dba96751f924479f9a3ba0593a00e1eaa19e7999925af8946d61fb2c  .rdf-tests/json-ld-api/compact-manifest.jsonld
 b6fdf2c09eb5f65008078d01d5870d9e492c7dac0c60c41d25b051e197f95d95  .rdf-tests/json-ld-api/compact/0001-context.jsonld
 ed0a1f3901745995d73008948776ba37f4afc7c5af9950e03010ac1d524dbaf6  .rdf-tests/json-ld-api/compact/0001-in.jsonld
 44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a  .rdf-tests/json-ld-api/compact/0001-out.jsonld
@@ -723,8 +723,8 @@ e9b1c32d7222132362f28707a2673d31c93739e616daaa6816921497c59e92f4  .rdf-tests/jso
 52db99c040aaef103217413e2669a62a694b9a25f6ca9ee20a5014d0ed07abe1  .rdf-tests/json-ld-api/compact/tn03-in.jsonld
 b4d1e9d5b93ed1f949463cdb91f792fd560ff910db674c1d84fc3d7d2501eb52  .rdf-tests/json-ld-api/compact/tn03-out.jsonld
 0b2960997a5ab18a50f33e1d12da4485d9236dab8b5c917fabcd2211b65d4f61  .rdf-tests/json-ld-api/context.jsonld
-0a2a0eaaafb5b46179a84c3dd0915141791ca8a210a3813e13c47c101091921a  .rdf-tests/json-ld-api/expand-manifest.html
-7232e29dc29d7172e8369468a2131914019997cf672e12728639566973656d9b  .rdf-tests/json-ld-api/expand-manifest.jsonld
+20d4c687c5090fd91111e180e1db60c8097af84d0362736c2b1c59c43c893ee2  .rdf-tests/json-ld-api/expand-manifest.html
+8bcdc12efa25c19840231d508bbaab2f2bbd0803a3042bb6bf9d0a7de6f8a920  .rdf-tests/json-ld-api/expand-manifest.jsonld
 ed0a1f3901745995d73008948776ba37f4afc7c5af9950e03010ac1d524dbaf6  .rdf-tests/json-ld-api/expand/0001-in.jsonld
 25f881c3c71d326fd737fc9e76c6ce2f03de67a957d97a2cef3282ec2d0cc80f  .rdf-tests/json-ld-api/expand/0001-out.jsonld
 29e70761e92ab4513cb6f199e45978e6910806b3d013fe2d947c1becd1bdf759  .rdf-tests/json-ld-api/expand/0002-in.jsonld
@@ -1530,7 +1530,7 @@ ff715a805d513e5cf9a45c361a664324dd5efbcf6ed81677d70ebd0b54648352  .rdf-tests/jso
 c52857690d55818e871f9989b9d060d2375be8afe34b9c58cd1014cf6f0d4337  .rdf-tests/json-ld-api/flatten/li02-out.jsonld
 099ee8e35dd3a882515b2b74f78933dcae5b9dca1c17526abcae1fa782299b17  .rdf-tests/json-ld-api/flatten/li03-in.jsonld
 04db4d8e81df46071c93cb3f4d2a87dce895151483a3882ade05bcf3ae8c9656  .rdf-tests/json-ld-api/flatten/li03-out.jsonld
-56a4c98d38e18723c848a11dcac59188229f8230fbefae4252df899df3b85ecc  .rdf-tests/json-ld-api/fromRdf-manifest.html
+e7ba837ef0f577bfb3ea10cd7dfd70abeae1c1717eddaa842073f4caccc14458  .rdf-tests/json-ld-api/fromRdf-manifest.html
 c0bcca085187a15c0b869c3902ea130922f837634486724cec38f16bab26b283  .rdf-tests/json-ld-api/fromRdf-manifest.jsonld
 f46d525f9e3b24d2d95b06de742b7b94387ffac2307b64c18fc2f7c0e9f1dd60  .rdf-tests/json-ld-api/fromRdf/0001-in.nq
 188031a01369e5b57247d12d8bec697e688923ff9dc2837eef3d97f29e46408f  .rdf-tests/json-ld-api/fromRdf/0001-out.jsonld
@@ -1739,8 +1739,8 @@ dc25f2f6e7ef9383b9e1b44d3ae6788460578b829b1a222094564a839c464ced  .rdf-tests/jso
 4b1d9cb214d3714f06f583b2ae3a5367c6332ae941bd3c86b8b13ef43f0bf8ed  .rdf-tests/json-ld-api/manifest.html
 cffeedd8a03967b6a489f4f36fb0d6c65ed4e27a93269bbb3915404095e66989  .rdf-tests/json-ld-api/manifest.jsonld
 7d515471544429ff3e2f7e0109cfe32935f2ecebe3731b645de01715f5a937a9  .rdf-tests/json-ld-api/mk_vocab.rb
-cc6cadd5d93944740678859cdd1c5e49d631aa3d44c0edd0ef0091cfdb01f25b  .rdf-tests/json-ld-api/remote-doc-manifest.html
-e0d629041865f505d145107e4f99a02ca4394ed74ea28ff0691b66fb5f85b800  .rdf-tests/json-ld-api/remote-doc-manifest.jsonld
+103e1424aeca3aea15430e70a340270486f01c98b50d7e989c7e4ea66ad61ac5  .rdf-tests/json-ld-api/remote-doc-manifest.html
+1885df626908bf8bb96ac6048e5d1f1df3bdacf3bdb93c1fe987e6df065c8558  .rdf-tests/json-ld-api/remote-doc-manifest.jsonld
 9d0aba1b92cac76b80172dc005f30cf98b65f17dd55a9fc0fc179b0cb5ff5f7e  .rdf-tests/json-ld-api/remote-doc/.htaccess
 b322d81cc15c7dac46756ebad761450448c7b7efb653a5c2e29c802c67d56956  .rdf-tests/json-ld-api/remote-doc/0001-in.jsonld
 3d4d330d0d18c7009b5490debecf94242de22e14abcc2450e7ce027d5b7366ea  .rdf-tests/json-ld-api/remote-doc/0001-out.jsonld
@@ -1781,7 +1781,7 @@ d157e935466a739a4c8039449efe1dbcd103ae5725d15f2ed4700077def96f89  .rdf-tests/jso
 72eb718ebaf31460b3e78d431587c2d908e23712dada6f128994ba2404f1afac  .rdf-tests/json-ld-api/remote-doc/la05-out.jsonld
 7a406c029e5e1aa4654aa7606ec769086c9be718d9fdcd7cd5186bc901252911  .rdf-tests/json-ld-api/template.haml
 a745da9b279d6a6803ac17177c9ba319d587dcc77060502114ee3686fca1cfa3  .rdf-tests/json-ld-api/toRdf-manifest.html
-2b8b602eef56b0c307422bcf644477c11a299b3d0188be265e097ad64eb843af  .rdf-tests/json-ld-api/toRdf-manifest.jsonld
+c4e56f9ae28916d4981584f14faaddd8c163040e3d72f5748f4540998db9600f  .rdf-tests/json-ld-api/toRdf-manifest.jsonld
 93c5c11512f2e711c6e2a5b4690a4c1279f0e498b98d0a01231292f78a21f676  .rdf-tests/json-ld-api/toRdf/0001-in.jsonld
 f8e7ec19fc3a3a0e4d82dbd02c2175fcaf278ac0c643ae3b1223c5939f82d105  .rdf-tests/json-ld-api/toRdf/0001-out.nq
 46f10214ab1f9e974dbff56b05f84fa522d7364bc0da88e5ae4b3a5810706c4d  .rdf-tests/json-ld-api/toRdf/0002-in.jsonld
@@ -3066,3 +3066,14 @@ ec3f52322b496620ed7808c01a1f4de5c15c131f55e2b12e6cd21d03b545dc17  .rdf-tests/rdf
 00c80127fc503922b5b1890184869d68d89c6515431c7dda10b6393fbaeb854d  .rdf-tests/rdf-canon/vocab.ttl
 8340fdb3e6ccc3fb364ad6b004f620e74b23c0924480ba2c0bb33f3eb92e9792  .rdf-tests/rdf-canon/vocab_context.jsonld
 ddd1f8d0fec596617d1d42d61dc7b989f20cb31a4bbb32afbbbef83fca1b9604  .rdf-tests/rdf-canon/vocab_template.haml
+6e4b4719518104f323eb9c03f3eec127c0cc3ffa56fa46e3da7a22c9d6c9b46e  .rdf-tests/json-ld-api/compact/0115-context.jsonld
+596518d56ee90f54dccf4b8edf139ac551cba7bd12120fb8fa31436b38500182  .rdf-tests/json-ld-api/compact/0115-in.jsonld
+3b82552a5b624a5ce2ae6a854d35f8723c0b283967fd8bf8fc4559fcdc4ba56a  .rdf-tests/json-ld-api/compact/0115-out.jsonld
+f0c036a536cf66e2cda2a6dd176329a3e0323dbe693e7ee396c516abef0e2422  .rdf-tests/json-ld-api/expand/0132-in.jsonld
+8583d03ff52294741be8f1db8d78d4c597b4529ae4fb46a09d64859df98831e8  .rdf-tests/json-ld-api/expand/0132-out.jsonld
+ebebaefca7cc7b5f8e715ce9f5a76df4a578a41b7a70f2cdabd2cec645b6b25b  .rdf-tests/json-ld-api/expand/0133-in.jsonld
+4832ee0c3d88d4a1d3aa966a6059aea0ec5d8bd8e72fe41a4f80cee71b5b89af  .rdf-tests/json-ld-api/expand/0133-out.jsonld
+8be0dbdfec80a805a3094e3091dda780b2e3c05897c26bb2dcda7feafa52fcbd  .rdf-tests/json-ld-api/expand/di13-in.jsonld
+6b0af407b28a12acadbe2b9e013b0dd6bbf241b284201583ca6644f2d210532c  .rdf-tests/json-ld-api/expand/di13-out.jsonld
+8be0dbdfec80a805a3094e3091dda780b2e3c05897c26bb2dcda7feafa52fcbd  .rdf-tests/json-ld-api/toRdf/di13-in.jsonld
+318002866051f461a1f27ae9f3a61628bd12461bab2f91dc2fc634a1f4539695  .rdf-tests/json-ld-api/toRdf/di13-out.nq

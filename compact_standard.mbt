@@ -1951,11 +1951,23 @@ fn compact_node_jv(
         _ => ()
       }
     }
-    // 空值属性 + 容器 term ⇒ 空数组出形（#t0004 oracle——myset2 []）
+    // 空值属性 + 容器 term ⇒ 空数组出形（#t0004 oracle——myset2 []）。空数组
+    // 值候选排除 @list 容器 term（#t0115 oracle，推进役 2026-12-05——REC 6.2
+    // IRI Compaction value=[] 非 map 走 otherwise 支，containers=[@set,@none,
+    // @index,@index@set] 不含 @list；exact 褫夺后 compact_iri_word 前缀步被
+    // 撞词守门拦（candidate 为在册 term 且 value 非 null 无豁免）⇒ 保全形 IRI）
     if pair.1.is_empty() {
-      let key = match cand_tds {
-        cs if cs.length() > 0 => cs[0].0
-        _ => compact_iri_word(pair.0, false, true, true, active, options)
+      let mut picked : String? = None
+      for entry in cand_tds {
+        if entry.1.container is Some(List) {
+          continue
+        }
+        picked = Some(entry.0)
+        break
+      }
+      let key = match picked {
+        Some(k) => k
+        None => compact_iri_word(pair.0, false, true, true, active, options)
       }
       pairs.push((key, JsonValue::Array([])))
     }

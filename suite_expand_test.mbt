@@ -7,8 +7,12 @@
 /// 本表与基线文件须同笔更新。
 /// #t0001 首例：manifest 顺序首条（顺序标记），不是"最小可验证用例"；
 /// 首件验收 = 让 #t0001 单例端到端绿（deferred → plain）。
-/// 389/385 规则：目录内 389 个 `*-in.jsonld` 文件 / manifest 条目 385，差 4 为
+/// 392/389 规则：目录内 392 个 `*-in.jsonld` 文件 / manifest 条目 389，差 3 为
 /// option 变体（同输入不同选项）；harness 与基线一律按 manifest 条目计。
+/// 套件版本推进（2026-12-05，ffdb326 → fd4f7eb 主线）：+3 真罐
+/// （#t0132/#t0133/#tdi13）+ **上游 #t0133 重复条目疣**（PR#733 双 commit 各
+/// 加一条都进 merge）——快照字节保真照收：条目 389=385+3+1，重复条目经
+/// `migrated.contains` 同罐跑两遍（同判据同结果），plain/parsed 两钉随之 389。
 /// 解析通道走本包 `parse_json`（官方包装层喂官方语料，J0 解析器的活体验证）。
 /// 施工账：todo.md §J2（比对流水线 / 迁移批次）。
 
@@ -198,8 +202,8 @@ async test "expand suite harness: manifest-driven buckets, all deferred pre-J2" 
     Some(@jsonld.JsonValue::Array(items)) => items
     _ => fail("manifest: sequence missing")
   }
-  // J0 普查断言：清单条目数 == 385
-  assert_eq(sequence.length(), 385)
+  // J0 普查断言：清单条目数 == 389（推进役：385+3 真罐+1 重复条目疣，见文件头）
+  assert_eq(sequence.length(), 389)
   // 已迁移 plain 的条目（逐例；每例附"为什么能迁"——覆盖/未覆盖关键字）
   let migrated : Array[String] = [
     // #t0001：覆盖 @id + free-floating drop + 顶层形态（[]）；未覆盖 @context /
@@ -702,6 +706,15 @@ async test "expand suite harness: manifest-driven buckets, all deferred pre-J2" 
     // #tjs15~#tjs23：已展开形态/别名 @type/@value/@context/null/空数组
      "#tjs15", "#tjs16", "#tjs17", "#tjs18", "#tjs19", "#tjs20", "#tjs21", "#tjs22",
     "#tjs23",
+    // —— 套件版本推进批（2026-12-05，ffdb326 → fd4f7eb；spec §9.9）——
+    // #t0132（PR#686）：@base 不扩属性键——@type 相对 IRI 走 @base 展开
+    //   （out=vocab/base/Thing）、未映射属性键不走（vocab 轴专属）
+    // #t0133（PR#733，option specVersion 1.1）：type mapping 压过默认
+    //   @language——typed term 出 @type 值对象且不加默认语言（防非法双成员
+    //   值对象）；"und" 良构与 BCP47 门（§9.7）零涉
+    // #tdi13（PR#727）：默认 @direction 穿 scoped context 继承——局部上下文
+    //   无 @direction 即继承外层（en+rtl 灌入嵌套 publisher 值）
+     "#t0132", "#t0133", "#tdi13",
   ]
   // 两桶：迁移例走端到端比对（输入 → expansion → 对 expected）；其余 deferred
   let deferred : Array[String] = []
@@ -828,9 +841,9 @@ async test "expand suite harness: manifest-driven buckets, all deferred pre-J2" 
     dbg = dbg + d + " "
   }
   assert_eq(deferred.length(), 0)
-  assert_eq(plain.length(), 385)
+  assert_eq(plain.length(), 389)
   // 解析覆盖闭合：每个有 input 的条目都走了解析通道
-  assert_eq(parsed_ok + parse_err, 385)
+  assert_eq(parsed_ok + parse_err, 389)
   // 首例断言：#t0001 已迁 plain（manifest 顺序首条；J2 首件验收 = 此例端到端绿）
   assert_true(plain.contains("#t0001"))
   // 复核面自报行（J4；suite-review.txt 抽取源——勿改格式）
