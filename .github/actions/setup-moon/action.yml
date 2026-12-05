@@ -47,10 +47,13 @@ runs:
       run: |
         moon --version
         moon version --all
-        # 本仓已知良好工具链（2026-11-07 .mbti 漂移修正役本地全腿实测所录：
-        # check --deny-warn 30 任务净 + 套件自报 ≡ 入库表 + quickstart 冒烟绿；
-        # 前值 20261023 = 2026-10-30 双档 535 全绿所录）；偏差只警告，不阻塞。
-        known_good="0.1.20261104"
+        # 本仓已知良好工具链（2026-12-03 0.1.5 发版链本地全腿实测所录：
+        # 552 双档 + 静态门净）；偏差只警告，不阻塞。前值 20261104 = 2026-11-07
+        # .mbti 漂移修正役所录。⚠ 不可钉版：官方分发桶版本化工件已全 403
+        # （binaries/<ver>/ 与 cores/core-<ver> 仅 latest/nightly 可取，installer
+        # [VERSION] 帮助文本为陈账；官方 setup action 未出=moonbit-docs#956），
+        # 链漂移只能靠本 tripwire + 触发面收紧兜（见 test.yaml 头注）。
+        known_good="0.1.20261126"
         installed="$(moon --version | head -n 1 | awk '{print $2}')"
         if [ "$installed" != "$known_good" ]; then
           echo "::warning::MoonBit $installed ≠ 已知良好 $known_good——先本地复跑 check/test 再按需更新本 action"

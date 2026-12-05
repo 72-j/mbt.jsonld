@@ -13,9 +13,17 @@
 #     workflow 面统一承担。
 name: Test
 
+# 触发面收紧（2026-12-05 CI 修役）：push 限 branches——tag 推送不匹配
+# branch 过滤即天然不触发。旧 tag（如 v0.1.4）被重推时若再 CI，会用今值
+# latest 工具链跑历史码，撞链漂移新警告（unused_package [0029]）假红——
+# tag 指向的 commit 在 master 推送腿已覆盖 CI，tag 腿纯冗余。手跑备用
+# workflow_dispatch。
 on:
   push:
+    branches:
+      - "**"
   pull_request:
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
