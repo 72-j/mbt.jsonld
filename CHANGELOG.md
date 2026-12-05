@@ -1,3 +1,34 @@
+## 0.1.5（2026-12-05）
+
+官方套件版本推进（ffdb326 → fd4f7eb）+ 语言标签良构收紧两役。
+
+### 修正
+
+- **默认 @language/@direction 穿 scoped context 继承（套件 #tdi13，expand/
+  toRdf 双面）**：`process_context` 对默认语言/方向起手置空——REC 4.1.2 步 2
+  "Initialize result to the result of cloning active context" 要求随克隆
+  继承（与 @vocab/@base 同语义）；此前 scoped/嵌套 context 未声明
+  @language/@direction 时外层默认被吞（嵌套字面量丢 @language/@direction；
+  toRDF 面丢 i18n 方向数据类型）。改为起手继承 active context，显式 null
+  清除/串覆盖由既有两臂承担。
+- **空数组值 IRI 压缩候选选取（套件 #t0115）**：属性值为空数组时，@list
+  容器 term 不再入选键位（REC 6.2 IRI Compaction 对非 map 值的 containers
+  不含 @list）；exact term 褫夺后前缀步撞词守门拦下 compact 形
+  （candidate 为在册 term 且 value 非 null 无豁免）⇒ 属性保全形 IRI。
+- **toRDF 语言标签良构收紧（RFC 5646 文法轴）**：`nq_valid_langtag` 旧
+  RFC 3066 形松段判定收严为 BCP47 §2.2.9 well-formed 全文法（grandfathered
+  26 清单/extlang 位/variant 形/扩展段/privateuse 内容域——七欠严族收口）；
+  不良构语言标签的三元组仍按 REC §8.2.2 静默丢弃。对拍基准 =
+  wooorm/bcp-47 2.1.1（92 正例全过 + 3130 例镜像×活 oracle 互证）。
+
+### 套件版本推进
+
+- W3C 官方套件快照 ffdb326 → fd4f7eb（w3c/json-ld-api main，2026-11-18）：
+  换件 19（新罐 5 条全收：expand #t0132/#t0133/#tdi13、toRdf #tdi13、
+  compact #t0115——上游 #t0133 重复条目疣照收）、SHA256SUMS 再钉 3079 全绿。
+  面读数：expand 389/389、toRdf 468/468、compact 246 plain + 1 版次越界
+  留册（#t0038）、frame 92、flatten 58、fromRdf 54、html 50、canon 86。
+
 ## 0.1.4（2026-11-06）
 
 JCS（RFC 8785）勘误役：两处规范违反修正 + 判别罐补位。
