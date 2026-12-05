@@ -3419,3 +3419,31 @@ mooncmd/sparql/moonnat/moonxml/moonrdfs/moonkcp/moongard/moonrelay +
 主仓 bitbang（copilot-setup-steps.yml）均裸 `push:` 触发 + latest 无钉
 setup-moon——旧 tag 重推假红类全暴露。同方修法=触发面 branches 化一行；
 钉版同死不可行。
+
+### 9.11 CI 减负役（单矩阵作业+原生依赖全撤；2026-12-05 用户令「jsonld 的action是否可以减负 加油」）
+
+**减负三刀（5f697ca，3/3 OS 一次全绿实证）**：
+
+1. **原生依赖安装全撤**（setup-moon action）——本仓构建图零 TLS 面实证：
+   lib 面仅 core 三件（debug/utf8/json），test 面 async root+fs，fs 的
+   native-stub 纯 libc（stub.c/dir.c/watch_*.c，全图零 link 声明）；async
+   的 tls/openssl 子包零触达（包级 import 扫描），且其为 loader 形。故
+   apt libssl-dev / brew gcc+openssl / msys2 openssl 三系全为承主仓
+   cargo-cult；gcc/clang 跑步机预装（macOS `/usr/bin/gcc` 本身=clang 垫
+   片）。Linux+macOS 两步合并单 unix 步；Windows 留 msys2 mingw gcc
+   （native 链接真需要）。
+2. **static 作业并入 ubuntu 腿**——check/mbti 漂移/套件自报行复核/示例
+   冒烟四门加 `matrix.os == 'ubuntu-latest'` 条件；省一条整机（开机器+
+   装链+拉依赖全套）。复核门保留自带 `moon test`（默认 target=native），
+   与其后的 native 档步共享 _build 增量缓存，重复仅执行非编译。
+3. **wasm 档收 ubuntu 单证**——wasm=moonrun 执行、OS 无关语义，mac/win
+   的 wasm 腿平台差异面已由同 OS native 档更严格覆盖；双档语义不变
+   （wasm 绿 ≠ native 绿，ubuntu 仍两档全跑）。
+
+**读数（跑步机秒/计费秒[mac 10×/win 2×/linux 1×]）**：旧形 350s/1177s
+（static 49+ubuntu 74+win 152+mac 75）→ 新形 249s/739s（ubuntu 95+win
+112+mac 42）——**-29%/-37%**；大头=macOS 腿 75→42s（brew 撤除×10 乘数）。
+
+**涟漪（候令）**：12 仓同形 setup-moon/workflow 承袭同款 cargo-cult
+（openssl 三系+独立 static 作业+wasm 全 OS）；同方三刀可复制，但各仓须
+先证自身构建图零 TLS 面（moonrdb 系 rocksdb/sqlite 仓**不适用**第 1 刀）。
