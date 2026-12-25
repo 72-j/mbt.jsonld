@@ -481,10 +481,10 @@ test "@context simple term declaration end-to-end (③批对拍)" {
                 "http://example.com/name",
                 Array([Object([("@value", String("hi"))])]),
               ),
-            ]
+            ],
           ),
-        ]
-      )
+        ],
+      ),
     ),
   )
 }
@@ -521,7 +521,7 @@ test "@nest indexed merge keeps order semantics (tn006/tn008 同族对拍)" {
                   [
                     Object([("@value", String("1"))]),
                     Object([("@value", String("4"))]),
-                  ]
+                  ],
                 ),
               ),
               (
@@ -530,13 +530,13 @@ test "@nest indexed merge keeps order semantics (tn006/tn008 同族对拍)" {
                   [
                     Object([("@value", String("2"))]),
                     Object([("@value", String("3"))]),
-                  ]
+                  ],
                 ),
               ),
-            ]
+            ],
           ),
-        ]
-      )
+        ],
+      ),
     ),
   )
 }
@@ -572,10 +572,10 @@ test "@vocab declaration end-to-end (③批对拍)" {
                 "http://example.com/name",
                 Array([Object([("@value", String("hi"))])]),
               ),
-            ]
+            ],
           ),
-        ]
-      )
+        ],
+      ),
     ),
   )
 }
@@ -813,10 +813,10 @@ test "property-scoped context on @nest alias term (#tc037 对拍)" {
                 "http://example.org/nest/property",
                 Array([Object([("@value", String("should be in /nest"))])]),
               ),
-            ]
+            ],
           ),
-        ]
-      )
+        ],
+      ),
     ),
   )
 }
@@ -858,15 +858,15 @@ test "scoped context nullifies term: key dropped (#tin06 同族对拍)" {
                           "http://example.org/keep",
                           Array([Object([("@value", String("y"))])]),
                         ),
-                      ]
+                      ],
                     ),
-                  ]
+                  ],
                 ),
               ),
-            ]
+            ],
           ),
-        ]
-      )
+        ],
+      ),
     ),
   )
 }
@@ -928,10 +928,10 @@ test "element @context applies regardless of position (#t0073 对拍)" {
                 "http://example.com/name",
                 Array([Object([("@value", String("x"))])]),
               ),
-            ]
+            ],
           ),
-        ]
-      )
+        ],
+      ),
     ),
   )
 }
@@ -973,15 +973,15 @@ test "type-scoped context does not propagate to nested node (#tc009 对拍)" {
                           "http://example/baz",
                           Array([Object([("@value", String("buzz"))])]),
                         ),
-                      ]
+                      ],
                     ),
-                  ]
+                  ],
                 ),
               ),
-            ]
+            ],
           ),
-        ]
-      )
+        ],
+      ),
     ),
   )
 }
@@ -1219,15 +1219,15 @@ test "type map: prepend @type + implicit @id mapping (#tm003/#tm017 对拍)" {
                       [
                         ("@id", String("http://example.org/base/baz")),
                         ("@type", Array([String("http://example.org/ns/bar")])),
-                      ]
+                      ],
                     ),
-                  ]
+                  ],
                 ),
               ),
-            ]
+            ],
           ),
-        ]
-      )
+        ],
+      ),
     ),
   )
 }
@@ -1261,13 +1261,13 @@ test "index map: writes @index from map key (#tc013 同族对拍)" {
               (
                 "http://example/idx",
                 Array(
-                  [Object([("@id", String("ex:i")), ("@index", String("k"))])]
+                  [Object([("@id", String("ex:i")), ("@index", String("k"))])],
                 ),
               ),
-            ]
+            ],
           ),
-        ]
-      )
+        ],
+      ),
     ),
   )
 }
@@ -1337,16 +1337,16 @@ test "id map: writes document-relative @id, keeps existing (#tm001/#tm005 对拍
                           "http://example/label",
                           Array([Object([("@value", String("x"))])]),
                         ),
-                      ]
+                      ],
                     ),
                     Object([("@id", String("http://example.org/baz"))]),
-                  ]
+                  ],
                 ),
               ),
-            ]
+            ],
           ),
-        ]
-      )
+        ],
+      ),
     ),
   )
 }
@@ -1385,18 +1385,18 @@ test "language map: @none alias and null skip (#tm010/#tl001 对拍)" {
                       [
                         ("@value", String("The Queen")),
                         ("@language", String("en")),
-                      ]
+                      ],
                     ),
                     Object(
-                      [("@value", String("K")), ("@language", String("de"))]
+                      [("@value", String("K")), ("@language", String("de"))],
                     ),
-                  ]
+                  ],
                 ),
               ),
-            ]
+            ],
           ),
-        ]
-      )
+        ],
+      ),
     ),
   )
 }
@@ -1434,13 +1434,13 @@ test "map container with array value falls through per element (#t0040 对拍)" 
                   [
                     Object([("@value", String("No"))]),
                     Object([("@id", String("http://example.com/base/isn"))]),
-                  ]
+                  ],
                 ),
               ),
-            ]
+            ],
           ),
-        ]
-      )
+        ],
+      ),
     ),
   )
 }
@@ -1483,16 +1483,16 @@ test "index mapping: index written as property, appended before existing (#tpi �
                           "http://example.com/prop",
                           Array([Object([("@value", String("regular"))])]),
                         ),
-                      ]
+                      ],
                     ),
                     Object([("@id", String("http://example.com/person/9"))]),
-                  ]
+                  ],
                 ),
               ),
-            ]
+            ],
           ),
-        ]
-      )
+        ],
+      ),
     ),
   )
 }
@@ -1587,18 +1587,18 @@ test "reverse term with index container keeps reverse-only node (#t0063/#t0131 �
                             [
                               ("@id", String("ex:dave")),
                               ("@index", String("Dave")),
-                            ]
+                            ],
                           ),
-                        ]
+                        ],
                       ),
                     ),
-                  ]
+                  ],
                 ),
               ),
-            ]
+            ],
           ),
-        ]
-      )
+        ],
+      ),
     ),
   )
 }
