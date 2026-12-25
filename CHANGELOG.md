@@ -1,3 +1,13 @@
+## 0.1.6（2026-12-25）
+
+- **CI 减负**：static 作业并入 ubuntu 腿省一条整机 + wasm 档收 ubuntu 单证
+  （OS 无关语义）+ 原生依赖安装全撤（构建图零 TLS 面实证：openssl 三系承主仓
+  cargo-cult，gcc/clang 跑步机预装，Windows 留 msys2 gcc）——读数 -29% 跑步机
+  秒 / -37% 计费秒。
+- **CI 触发面收紧**：push 限 branches 根除旧 tag 重推再 CI 撞链漂移假红
+  （v0.1.4 unused_package[0029] 实证；tag 腿纯冗余已 master 覆盖）+
+  known_good 拨 0.1.20261126 + 钉版通道死账注。库面零变化（纯 CI/docs 收口版）。
+
 ## 0.1.5（2026-12-05）
 
 官方套件版本推进（ffdb326 → fd4f7eb）+ 语言标签良构收紧两役。
