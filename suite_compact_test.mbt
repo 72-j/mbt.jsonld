@@ -54,7 +54,7 @@ async test "compact suite harness: manifest-driven buckets" {
     // #t0115（PR#703/707 redo，specVersion 1.1）：空数组值 + candidate
     // selection——值无 @list ⇒ @list 容器 term 不入 IRI 压缩候选 ⇒ 属性保持
     // 全形 IRI（ex:id 压缩、http://example.org/prop 不压缩）
-    "#t0115",
+     "#t0115",
   ]
   let deferred : Array[String] = []
   let plain : Array[String] = []

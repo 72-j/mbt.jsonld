@@ -83,7 +83,7 @@ async test "toRdf suite harness: judge ready, all deferred pre-J3.1" {
     // —— 套件版本推进批（2026-12-05，ffdb326 → fd4f7eb；spec §9.9）——
     // #tdi13（PR#727）：option rdfDirection=i18n-datatype、normative:false——
     //   默认 @direction 穿 scoped context 继承后出 i18n#en_rtl 数据类型字面量
-    "#tdi13",
+     "#tdi13",
   ]
   let deferred : Array[String] = []
   let plain : Array[String] = []
