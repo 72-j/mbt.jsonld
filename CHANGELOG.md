@@ -15,6 +15,16 @@
   `RdfTerm::to_nquads()`；toRDF 内部直接发射结构化词项，不再让 N-Quads 字符串拆解
   成为事实上的公共 API。
 
+### 重构（无行为变化）
+
+- **源码按关注点拆分**：`expand_standard.mbt`（原 5469 行）拆为 `iri_rules.mbt` /
+  `context_processing.mbt` / `term_definition.mbt` / `container_map.mbt` /
+  `expansion_body.mbt` + 既有 `frame.mbt` / `compact_standard.mbt`；`to_rdf.mbt`
+  拆出 `jcs.mbt`。`expand_object`（1214→770 行）、
+  `process_expanded_term_definition`、`process_context`、`compact_node_jv`、
+  `frame_invoke`（537→197 行）等超长函数抽取局部 helper；行为与套件读数不变
+  （native/wasm 557/557）。
+
 ### 修正
 
 - **顶层标量/嵌套数组边界**：`expand_element` / `expand_value` 返回 `Option`

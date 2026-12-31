@@ -167,5 +167,9 @@ fromRdf 54/54、html 50/50、canon 86/86——全 plain、零 deferred；由各 
 - API 收口：公共面仅保留高层入口 + 稳定数据类型；内部 AST/上下文/flags/状态机/路由
   转私有；suite helper 迁 `test_support` 子包；`JsonLdQuad` 改 opaque + `RdfTerm`
   结构化词项（访问器 + `to_nquads()`）。
+- 源码组织：`expand_standard.mbt` 按关注点拆为 `iri_rules.mbt` /
+  `context_processing.mbt` / `term_definition.mbt` / `container_map.mbt` /
+  `expansion_body.mbt`；`to_rdf.mbt` 拆出 `jcs.mbt`；`expand_object` 等超长函数
+  抽取局部 helper（无行为变化，native/wasm 557/557）。
 - 本卷 §1.4/§1.5 的 2026-10-09 评审结论与 finding 保留原文；§1.4 首段计数已回填为
   当前套件读数，当前状态以 §1.1/§1.2 与 §1.6 为准。
