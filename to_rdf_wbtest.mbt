@@ -88,14 +88,28 @@ test "tr9: generalized bnode reverse predicate (898/901)" {
   let gen = { ..tr9_options(), produce_generalized_rdf: true, }
   match to_rdf_document(input, gen) {
     Ok(quads) => {
-      let hit = quads.iter().any(fn(q) { q.predicate == "_:p" })
+      let hit = quads
+        .iter()
+        .any(fn(q) {
+          match q.predicate() {
+            BlankNode(label) => label == "p"
+            _ => false
+          }
+        })
       assert_true(!hit)
     }
     Err(_) => fail("898: expected Ok (reverse entry dropped at expansion)")
   }
   match to_rdf_document(input, tr9_options()) {
     Ok(quads) => {
-      let hit = quads.iter().any(fn(q) { q.predicate == "_:p" })
+      let hit = quads
+        .iter()
+        .any(fn(q) {
+          match q.predicate() {
+            BlankNode(label) => label == "p"
+            _ => false
+          }
+        })
       assert_true(!hit)
     }
     Err(_) => fail("901: expected Ok (reverse entry dropped at expansion)")

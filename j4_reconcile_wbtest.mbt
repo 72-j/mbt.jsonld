@@ -12,42 +12,48 @@
 /// expand_standard_wbtest 的 Unsupported 常驻待办清单管辖。
 
 ///|
+/// J4 专用轻量 canonical：对象键排序 + 数组按 canonical 词形排序（够用即可；
+/// suite 比对器已迁 test_support，wbtest 不跨包依赖）。
+fn j4_canonical(value : JsonValue) -> JsonValue {
+  match value {
+    JsonValue::Object(pairs) => {
+      let sorted = pairs.map(fn(pair) { (pair.0, j4_canonical(pair.1)) })
+      sorted.sort_by(fn(a, b) { a.0.compare(b.0) })
+      JsonValue::Object(sorted)
+    }
+    JsonValue::Array(items) => {
+      let canon = items.map(j4_canonical)
+      canon.sort_by(fn(a, b) { render_json(a).compare(render_json(b)) })
+      JsonValue::Array(canon)
+    }
+    other => other
+  }
+}
+
+///|
 /// 值级比对探针：doc（含 @context）→ 展开形 canonical → 与 expected 串比
 fn j4_expand_eq(doc : String, expected : String) -> Bool {
-  let options : @jsonld.JsonLdOptions = {
-    base: None,
-    expand_context: None,
-    processing_mode: @jsonld.ProcessingMode::JsonLd11,
-    load_context: None,
-    rdf_direction: None,
-    produce_generalized_rdf: false,
-    compact_arrays: true,
-    compact_to_relative: true,
-    frame_expansion: false,
-    omit_graph: false,
-    use_native_types: false,
-    use_rdf_type: false,
-  }
-  let result = @jsonld.expand_document(doc, options)
+  let options : JsonLdOptions = JsonLdOptions::default()
+  let result = expand_document(doc, options)
   let actual = match result {
-    Ok(value) => @jsonld.canonical_for_suite(value)
+    Ok(value) => j4_canonical(value)
     Err(e) => {
       println("J4 expand-err: \{doc}")
       let _ = e
       return false
     }
   }
-  let expected_value = match @jsonld.parse_json(expected) {
-    Ok(v) => @jsonld.canonical_for_suite(v)
+  let expected_value = match parse_json(expected) {
+    Ok(v) => j4_canonical(v)
     Err(_) => {
       println("J4 expected-unparseable: \{expected}")
       return false
     }
   }
-  let ok = diag_json_str(actual) == diag_json_str(expected_value)
+  let ok = render_json(actual) == render_json(expected_value)
   if !ok {
     println(
-      "J4 MISMATCH doc=\{doc}\n  actual  =\{diag_json_str(actual)}\n  expected=\{expected}",
+      "J4 MISMATCH doc=\{doc}\n  actual  =\{render_json(actual)}\n  expected=\{expected}",
     )
   }
   ok
@@ -55,7 +61,7 @@ fn j4_expand_eq(doc : String, expected : String) -> Bool {
 
 ///|
 /// 值级比对全表（件 2 + 件 3 合一：每行 = 声明路由的行为证明 + 精确展开值）
-async test "J4: keyword_dispatch 14 routes + steps + iri_rules value-level" {
+test "J4: keyword_dispatch 14 routes + steps + iri_rules value-level" {
   // (路由键, doc, expected-expanded)
   let fixtures : Array[(String, String, String)] = [
     // ---------- keyword_dispatch 13 键 + _term 缺省臂 ----------
@@ -121,7 +127,7 @@ async test "J4: keyword_dispatch 14 routes + steps + iri_rules value-level" {
   // 骨架路由行 ↔ 手写行为双校验：路由行存在 + fixture 值级兑现
   for fixture in fixtures {
     let (keyword, doc, expected) = fixture
-    let route = @jsonld.jsonld_keyword_route(keyword)
+    let route = jsonld_keyword_route(keyword)
     if route is None {
       fail("J4: 路由行缺失 \{keyword}")
     }
@@ -130,12 +136,12 @@ async test "J4: keyword_dispatch 14 routes + steps + iri_rules value-level" {
     }
   }
   // 骨架路由全表行数校验（14 = 13 键 + _term）
-  assert_eq(@jsonld.jsonld_keyword_routes().length(), 14)
+  assert_eq(jsonld_keyword_routes().length(), 14)
 }
 
 ///|
 /// steps 7 行覆盖：entry 形态三分（dispatch 行）+ 直通行（无 hook）+ 终点
-async test "J4: steps coverage (entry dispatch + passthrough rows)" {
+test "J4: steps coverage (entry dispatch + passthrough rows)" {
   // entry.dispatch 三形态（scalar / array / object）
   assert_true(j4_expand_eq("\"x\"", "[]")) // scalar → 值对象顶层即弃
   assert_true(
@@ -150,13 +156,13 @@ async test "J4: steps coverage (entry dispatch + passthrough rows)" {
   ) // object 单节点
   // 步骤 id 全集校验（7 行账面）
   let ids = [
-    @jsonld.JsonLdStep::ExpansionEntry.id(),
-    @jsonld.JsonLdStep::ExpansionExpandValue.id(),
-    @jsonld.JsonLdStep::ExpansionExpandArray.id(),
-    @jsonld.JsonLdStep::ExpansionExpandObject.id(),
-    @jsonld.JsonLdStep::ExpansionPostprocess.id(),
-    @jsonld.JsonLdStep::TordfEntry.id(),
-    @jsonld.JsonLdStep::TordfEmit.id(),
+    JsonLdStep::ExpansionEntry.id(),
+    JsonLdStep::ExpansionExpandValue.id(),
+    JsonLdStep::ExpansionExpandArray.id(),
+    JsonLdStep::ExpansionExpandObject.id(),
+    JsonLdStep::ExpansionPostprocess.id(),
+    JsonLdStep::TordfEntry.id(),
+    JsonLdStep::TordfEmit.id(),
   ]
   assert_eq(ids.length(), 7)
   assert_true(ids.contains("expansion.entry"))
@@ -165,7 +171,7 @@ async test "J4: steps coverage (entry dispatch + passthrough rows)" {
 
 ///|
 /// iri_rules 7 行覆盖：逐行行为探针（expand_iri 求值序 = 表序）
-async test "J4: iri_rules coverage (7 rules in declared order)" {
+test "J4: iri_rules coverage (7 rules in declared order)" {
   // 1 keyword：starts_with_at → 原样（未知关键字键忽略）
   assert_true(j4_expand_eq("{\"@foo\":\"v\"}", "[]"))
   // 2 term：term_defined → 查表
@@ -211,7 +217,7 @@ async test "J4: iri_rules coverage (7 rules in declared order)" {
 ///|
 /// 骨架 vs 手写分叉账校验（J4 对账产出）：9 行 keyword hook 声明指向 pending 桩
 /// （真落点 = expand_object 内联臂）——分叉在册，桩由 Unsupported 常驻待办清单管辖
-async test "J4: skeleton-vs-handwritten divergence ledger" {
+test "J4: skeleton-vs-handwritten divergence ledger" {
   let pending_hooks : Array[(String, String)] = [
     ("@language", "Expander::set_language"),
     ("@direction", "Expander::set_direction"),
@@ -224,7 +230,7 @@ async test "J4: skeleton-vs-handwritten divergence ledger" {
     ("@index", "Expander::set_index"),
   ]
   for pair in pending_hooks {
-    match @jsonld.jsonld_keyword_route(pair.0) {
+    match jsonld_keyword_route(pair.0) {
       Some(route) =>
         assert_true(
           route.handler == Some(pair.1),
@@ -237,29 +243,19 @@ async test "J4: skeleton-vs-handwritten divergence ledger" {
 
 ///|
 /// tordf 阶段值级件（tordf.entry hook = node_to_quads；tordf.emit = 出账直通行）
-async test "J4: tordf steps value-level (entry hook + emit passthrough)" {
-  let options : @jsonld.JsonLdOptions = {
-    base: None,
-    expand_context: None,
-    processing_mode: @jsonld.ProcessingMode::JsonLd11,
-    load_context: None,
-    rdf_direction: None,
-    produce_generalized_rdf: false,
-    compact_arrays: true,
-    compact_to_relative: true,
-    frame_expansion: false,
-    omit_graph: false,
-    use_native_types: false,
-    use_rdf_type: false,
-  }
+test "J4: tordf steps value-level (entry hook + emit passthrough)" {
+  let options : JsonLdOptions = JsonLdOptions::default()
   let doc = "{\"@id\":\"http://ex/s\",\"http://ex/p\":[{\"@value\":\"v\"}]}"
-  let quads = match @jsonld.to_rdf_document(doc, options) {
+  let quads = match to_rdf_document(doc, options) {
     Ok(qs) => qs
     Err(_) => fail("J4 tordf: 管线报错")
   }
   assert_eq(quads.length(), 1)
-  assert_eq(quads[0].subject, "<http://ex/s>")
-  assert_eq(quads[0].predicate, "<http://ex/p>")
-  assert_eq(quads[0].object, "\"v\"")
-  assert_true(quads[0].graph is None)
+  assert_eq(quads[0].subject(), Iri("http://ex/s"))
+  assert_eq(quads[0].predicate(), Iri("http://ex/p"))
+  assert_eq(
+    quads[0].object(),
+    Literal(RdfLiteral::{ value: "v", datatype: None, language: None, }),
+  )
+  assert_true(quads[0].graph() is None)
 }

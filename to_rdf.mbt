@@ -1,7 +1,7 @@
 ///|
 /// toRDF 处理接口 —— 手写实现
 /// 契约面与 jsonld_gen.toml 的 handler_hook 对应（接口一致门校验住）。
-pub(open) trait ToRdfProcessor {
+priv trait ToRdfProcessor {
   /// 展开后的节点对象图 → 四元组（@graph 图名与数据集处理在此）
   fn node_to_quads(
     Self,
@@ -65,24 +65,6 @@ priv struct ToRdfState {
   /// 错误经 state 旗回传 node_to_quads 尾点翻译成 JsonLdError（诚实失败
   /// 不产非法词形）
   mut jcs_error : String?
-}
-
-///|
-/// 词面转义（N-Quads 行结构保持所需最小集：\\ \" \n \r \t）。判定器
-/// （parse_nquads）双端同用 canonical 归一 ⇒ 其余控制符词形与判定解耦。
-fn nq_emit_escape(value : String) -> String {
-  let out = StringBuilder()
-  for ch in value {
-    match ch {
-      '\\' => out.write_string("\\\\")
-      '"' => out.write_string("\\\"")
-      '\n' => out.write_string("\\n")
-      '\r' => out.write_string("\\r")
-      '\t' => out.write_string("\\t")
-      _ => out.write_char(ch)
-    }
-  }
-  out.to_string()
 }
 
 ///|
@@ -156,6 +138,27 @@ fn nq_fresh_bnode(state : ToRdfState) -> String {
     state.counter += 1
   }
   term
+}
+
+///|
+/// 内部 lexical（IRI `<...>` / bnode `_:label`）→ 结构化词项
+/// （仅主体/谓词/图位；字面量直接构造 RdfTerm::Literal）
+fn rdf_term_of_lexical(term : String) -> RdfTerm {
+  if term.length() >= 2 && term[0] == '_' && term[1] == ':' {
+    BlankNode(term[2:].to_owned())
+  } else if term.length() >= 2 &&
+    term[0] == '<' &&
+    term[term.length() - 1] == '>' {
+    Iri(term[1:term.length() - 1].to_owned())
+  } else {
+    Iri(term)
+  }
+}
+
+///|
+/// 简单字面量（无 datatype/语言）
+fn rdf_simple_literal(value : String) -> RdfTerm {
+  Literal(RdfLiteral::{ value, datatype: None, language: None, })
 }
 
 ///|
@@ -369,12 +372,10 @@ fn nq_node_subject(state : ToRdfState, node : ExpandedNode) -> String? {
 }
 
 ///|
-/// 字面量词面（REC §6.4）：显式 datatype ⇒ `^^<IRI>`（相对 datatype ⇒ None
-/// 三元组弃；xsd:string 无语言 ⇒ 简单字面量——RDF 1.1 同一性）；数值/布尔 ⇒
-/// 由 raw 判形（boolean/integer/double——**典范词形 J3.2**，本批词形直出）；
-/// 语言 ⇒ `@lang`（小写归一）；direction 无选项面 ⇒ 弃（J3.4 rdfDirection）。
-fn nq_literal_term_of(state : ToRdfState, l : ExpandedLiteral) -> String? {
-  let esc = nq_emit_escape(l.value)
+/// 字面量词面（REC §6.4，结构化）：显式 datatype ⇒ Literal(datatype=Some)；
+/// 相对/非法 datatype ⇒ None（三元组弃）；xsd:string 无语言 ⇒ 简单字面量；
+/// 数值/布尔 ⇒ 由 raw 判形（ds 典范词形）；语言 ⇒ 小写语言标签。
+fn nq_literal_term_of(state : ToRdfState, l : ExpandedLiteral) -> RdfTerm? {
   // J3.4 i18n 面（REC §6.4——spec §8.36）：值对象带方向 + rdfDirection=
   // i18n-datatype ⇒ datatype = i18n#{lang}_{dir}（语言小写化；无语言 = "_"
   // 空段——tdi09/tdi10 oracle）；值原样、无 langtag
@@ -388,7 +389,11 @@ fn nq_literal_term_of(state : ToRdfState, l : ExpandedLiteral) -> String? {
       None => ""
     }
     return Some(
-      "\"" + esc + "\"^^<" + I18N_PREFIX + lang_part + "_" + dir_part + ">",
+      Literal(RdfLiteral::{
+        value: l.value,
+        datatype: Some(I18N_PREFIX + lang_part + "_" + dir_part),
+        language: None,
+      }),
     )
   }
   match l.datatype {
@@ -403,7 +408,13 @@ fn nq_literal_term_of(state : ToRdfState, l : ExpandedLiteral) -> String? {
               return None
             }
           }
-          Some("\"" + nq_emit_escape(canonical) + "\"^^<" + RDF_JSON_IRI + ">")
+          Some(
+            Literal(RdfLiteral::{
+              value: canonical,
+              datatype: Some(RDF_JSON_IRI),
+              language: None,
+            }),
+          )
         }
         None => None
       }
@@ -414,12 +425,24 @@ fn nq_literal_term_of(state : ToRdfState, l : ExpandedLiteral) -> String? {
       let value_form = match l.raw {
         Some(JsonValue::Number(_)) =>
           nq_canonical_number(l.value, dt == XSD_DOUBLE).0
-        _ => esc
+        _ => l.value
       }
       if dt == XSD_STRING && l.language is None {
-        Some("\"" + value_form + "\"")
+        Some(
+          Literal(RdfLiteral::{
+            value: value_form,
+            datatype: None,
+            language: None,
+          }),
+        )
       } else if is_valid_absolute_iri(dt) && nq_iri_chars_legal(dt) {
-        Some("\"" + value_form + "\"^^<" + dt + ">")
+        Some(
+          Literal(RdfLiteral::{
+            value: value_form,
+            datatype: Some(dt),
+            language: None,
+          }),
+        )
       } else {
         None
       }
@@ -428,23 +451,52 @@ fn nq_literal_term_of(state : ToRdfState, l : ExpandedLiteral) -> String? {
       match l.language {
         Some(lang) =>
           if nq_valid_langtag(lang) {
-            Some("\"" + esc + "\"@" + nq_lowercase(lang))
+            Some(
+              Literal(RdfLiteral::{
+                value: l.value,
+                datatype: None,
+                language: Some(nq_lowercase(lang)),
+              }),
+            )
           } else {
             None
           }
         None =>
           match l.raw {
             Some(JsonValue::Bool(b)) =>
-              Some("\"" + "\{b}" + "\"^^<" + XSD_BOOLEAN + ">")
+              Some(
+                Literal(RdfLiteral::{
+                  value: if b {
+                    "true"
+                  } else {
+                    "false"
+                  },
+                  datatype: Some(XSD_BOOLEAN),
+                  language: None,
+                }),
+              )
             Some(JsonValue::Number(_)) => {
               // 数词典范形（J3.2——REC §6.4）：值整 + |v|<1e21 ⇒ integer，
               // 否则 double；词形十进制串算术典范化（词形直出退役——
               // #t0022/#trt01 oracle：5.3→5.3E0、-0e0→0、1e21→1.0E21）
               let (form, is_double) = nq_canonical_number(l.value, false)
               let dt = if is_double { XSD_DOUBLE } else { XSD_INTEGER }
-              Some("\"" + form + "\"^^<" + dt + ">")
+              Some(
+                Literal(RdfLiteral::{
+                  value: form,
+                  datatype: Some(dt),
+                  language: None,
+                }),
+              )
             }
-            _ => Some("\"" + esc + "\"")
+            _ =>
+              Some(
+                Literal(RdfLiteral::{
+                  value: l.value,
+                  datatype: None,
+                  language: None,
+                }),
+              )
           }
       }
   }
@@ -932,62 +984,50 @@ pub fn jcs_serialize(value : JsonValue) -> String raise JcsError {
 /// 带方向值对象的 compound-literal 面（REC §6.4——spec §8.36）：对象换新
 /// bnode + rdf:value（**恒简单字面量**，语言不进 value——tdi12 oracle）+
 /// rdf:language（小写）/ rdf:direction；无方向或非 compound 模式 ⇒ 常规
-/// 字面量词面。
+/// 字面量词项。
 fn nq_directional_literal_term(
   state : ToRdfState,
   l : ExpandedLiteral,
   graph : String?,
-) -> String? {
+) -> RdfTerm? {
   if l.direction is Some(_) && state.direction_mode is Some("compound-literal") {
     let b = nq_fresh_bnode(state)
-    nq_emit(
-      state,
-      b,
-      RDF_VALUE_IRI,
-      "\"" + nq_emit_escape(l.value) + "\"",
-      graph,
-    )
+    nq_emit(state, b, RDF_VALUE_IRI, rdf_simple_literal(l.value), graph)
     match l.language {
       Some(lang) =>
         nq_emit(
           state,
           b,
           RDF_LANGUAGE_IRI,
-          "\"" + nq_lowercase(lang) + "\"",
+          rdf_simple_literal(nq_lowercase(lang)),
           graph,
         )
       None => ()
     }
     match l.direction {
       Some(d) =>
-        nq_emit(
-          state,
-          b,
-          RDF_DIRECTION_IRI,
-          "\"" + nq_emit_escape(d) + "\"",
-          graph,
-        )
+        nq_emit(state, b, RDF_DIRECTION_IRI, rdf_simple_literal(d), graph)
       None => ()
     }
-    Some(b)
+    Some(rdf_term_of_lexical(b))
   } else {
     nq_literal_term_of(state, l)
   }
 }
 
 ///|
-/// 值 → 对象词面（节点 = 主体词面 + 递归；字面量；@list = 链头）
+/// 值 → 对象词项（节点 = 主体词项 + 递归；字面量；@list = 链头）
 fn nq_value_term(
   state : ToRdfState,
   value : ExpandedValue,
   graph : String?,
-) -> String? {
+) -> RdfTerm? {
   match value {
     ExpandedValue::Node(child) =>
       match nq_node_subject(state, child) {
         Some(term) => {
           nq_node_to_rdf(state, child, graph)
-          Some(term)
+          Some(rdf_term_of_lexical(term))
         }
         None => None
       }
@@ -1002,9 +1042,9 @@ fn nq_list_to_rdf(
   state : ToRdfState,
   items : Array[ExpandedValue],
   graph : String?,
-) -> String {
+) -> RdfTerm {
   if items.length() == 0 {
-    return RDF_NIL_IRI
+    return rdf_term_of_lexical(RDF_NIL_IRI)
   }
   let nodes : Array[String] = []
   for _item in items {
@@ -1012,27 +1052,40 @@ fn nq_list_to_rdf(
     state.counter += 1
     nodes.push(b)
   }
+  let nil_term = rdf_term_of_lexical(RDF_NIL_IRI)
   for i, item in items {
-    let next = if i + 1 < items.length() { nodes[i + 1] } else { RDF_NIL_IRI }
+    let next = if i + 1 < items.length() {
+      rdf_term_of_lexical(nodes[i + 1])
+    } else {
+      nil_term
+    }
     match nq_value_term(state, item, graph) {
       Some(obj) => nq_emit(state, nodes[i], RDF_FIRST_IRI, obj, graph)
       None => ()
     }
     nq_emit(state, nodes[i], RDF_REST_IRI, next, graph)
   }
-  nodes[0]
+  rdf_term_of_lexical(nodes[0])
 }
 
 ///|
-/// 三元组发射（图位可空 = 默认图）
+/// 三元组发射（图位可空 = 默认图；lexical 主体/谓词/图转结构化词项）
 fn nq_emit(
   state : ToRdfState,
   subject : String,
   predicate : String,
-  object : String,
+  object : RdfTerm,
   graph : String?,
 ) -> Unit {
-  state.quads.push({ subject, predicate, object, graph, })
+  state.quads.push(JsonLdQuad::{
+    subject: rdf_term_of_lexical(subject),
+    predicate: rdf_term_of_lexical(predicate),
+    object,
+    graph: match graph {
+      Some(g) => Some(rdf_term_of_lexical(g))
+      None => None
+    },
+  })
 }
 
 ///|
@@ -1062,10 +1115,11 @@ fn nq_node_to_rdf(
     // bnode 标签型 @type（@type map 的 "_:bar" 条目——#tm003/#tm004 oracle）
     // 保留词面作 bnode 主体；其余须绝对 IRI
     if nq_term_is_bnode(t) {
-      nq_emit(state, subject, RDF_TYPE_IRI, t, graph)
+      nq_emit(state, subject, RDF_TYPE_IRI, rdf_term_of_lexical(t), graph)
     } else {
       match nq_iri_term(t) {
-        Some(ti) => nq_emit(state, subject, RDF_TYPE_IRI, ti, graph)
+        Some(ti) =>
+          nq_emit(state, subject, RDF_TYPE_IRI, rdf_term_of_lexical(ti), graph)
         None => ()
       }
     }
@@ -1105,7 +1159,7 @@ fn nq_node_to_rdf(
         ExpandedValue::Node(child) =>
           match nq_node_subject(state, child) {
             Some(ct) => {
-              nq_emit(state, ct, p, subject, graph)
+              nq_emit(state, ct, p, rdf_term_of_lexical(subject), graph)
               nq_node_to_rdf(state, child, graph)
             }
             None => ()
@@ -1182,8 +1236,10 @@ impl ToRdfProcessor for StandardExpander with fn node_to_quads(
   let out : Array[JsonLdQuad] = []
   for q in state.quads {
     let key = match q.graph {
-      Some(g) => "\{q.subject} \{q.predicate} \{q.object} \{g}"
-      None => "\{q.subject} \{q.predicate} \{q.object}"
+      Some(g) =>
+        "\{q.subject.to_nquads()} \{q.predicate.to_nquads()} \{q.object.to_nquads()} \{g.to_nquads()}"
+      None =>
+        "\{q.subject.to_nquads()} \{q.predicate.to_nquads()} \{q.object.to_nquads()}"
     }
     if !seen.contains(key) {
       seen[key] = true

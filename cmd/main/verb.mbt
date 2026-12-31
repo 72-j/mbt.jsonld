@@ -59,11 +59,7 @@ async fn run_frame(invocation : CliInvocation) -> Unit {
 
 ///|
 fn quad_line(quad : @jsonld.JsonLdQuad) -> String {
-  let head = "\{quad.subject} \{quad.predicate} \{quad.object}"
-  match quad.graph {
-    Some(graph) => "\{head} \{graph} ."
-    None => "\{head} ."
-  }
+  quad.to_nquads()
 }
 
 ///|

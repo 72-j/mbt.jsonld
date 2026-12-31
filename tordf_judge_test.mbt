@@ -7,6 +7,15 @@
 /// （独立布局红线——spec §8.3）。
 
 ///|
+/// 判定器本地四元组（N-Quads 词面字符串；与库侧结构化 JsonLdQuad 解耦）
+priv struct JQuad {
+  subject : String
+  predicate : String
+  object : String
+  graph : String?
+}
+
+///|
 /// N-Quads 十六进制位解码（0..15；越面 → None）
 fn nq_hex_digit(ch : Char) -> Int32? {
   match ch {
@@ -205,7 +214,7 @@ fn nq_line_blank(line : String) -> Bool {
 ///|
 /// 单行语句解析：空行/注释 → Ok(None)；语句 → Ok(Some(quad))；词形越面 →
 /// Err。词面数须恰 3（默认图）或 4（具名图）。
-fn parse_nquads_statement(line : String) -> Result[@jsonld.JsonLdQuad?, String] {
+fn parse_nquads_statement(line : String) -> Result[JQuad?, String] {
   if nq_line_blank(line) {
     return Ok(None)
   }
@@ -409,8 +418,8 @@ fn parse_nquads_statement(line : String) -> Result[@jsonld.JsonLdQuad?, String] 
 
 ///|
 /// N-Quads 文本 → 四元组集（行式；末行无换行兼容——套件 13 文件实证）
-fn parse_nquads(text : String) -> Result[Array[@jsonld.JsonLdQuad], String] {
-  let quads : Array[@jsonld.JsonLdQuad] = []
+fn parse_nquads(text : String) -> Result[Array[JQuad], String] {
+  let quads : Array[JQuad] = []
   let mut cur = StringBuilder()
   for ch in text {
     if ch == '\n' {
@@ -435,7 +444,7 @@ fn parse_nquads(text : String) -> Result[Array[@jsonld.JsonLdQuad], String] {
 ///|
 /// 四元组是否含 bnode 位（subject/predicate/object/graph——谓词位为
 /// produceGeneralizedRdf 面预留，#t0118 实证 bnode 谓词）
-fn nq_quad_has_bnode(q : @jsonld.JsonLdQuad) -> Bool {
+fn nq_quad_has_bnode(q : JQuad) -> Bool {
   let graph_bnode = match q.graph {
     Some(g) => nq_is_bnode(g)
     None => false
@@ -448,7 +457,7 @@ fn nq_quad_has_bnode(q : @jsonld.JsonLdQuad) -> Bool {
 
 ///|
 /// 地面四元组渲染（多集相等比较用）
-fn nq_quad_render(q : @jsonld.JsonLdQuad) -> String {
+fn nq_quad_render(q : JQuad) -> String {
   match q.graph {
     Some(g) => "\{q.subject} \{q.predicate} \{q.object} \{g}"
     None => "\{q.subject} \{q.predicate} \{q.object}"
@@ -457,7 +466,7 @@ fn nq_quad_render(q : @jsonld.JsonLdQuad) -> String {
 
 ///|
 /// 收集四元组中的 bnode 标签（subject/object/graph 位）
-fn nq_collect_labels(q : @jsonld.JsonLdQuad, into : Map[String, Bool]) -> Unit {
+fn nq_collect_labels(q : JQuad, into : Map[String, Bool]) -> Unit {
   if nq_is_bnode(q.subject) {
     into[q.subject] = true
   }
@@ -477,8 +486,8 @@ fn nq_collect_labels(q : @jsonld.JsonLdQuad, into : Map[String, Bool]) -> Unit {
 /// 单四元组标签绑定尝试（their vs our）：地面位严格相等；bnode 位查 map/
 /// used 一致性。可绑定 ⇒ 返回新增绑定对（调用方以副本续搜）；冲突 ⇒ None。
 fn nq_bind_quad(
-  theirs : @jsonld.JsonLdQuad,
-  ours : @jsonld.JsonLdQuad,
+  theirs : JQuad,
+  ours : JQuad,
   map : Map[String, String],
   used : Map[String, Bool],
 ) -> Array[(String, String)]? {
@@ -545,8 +554,8 @@ fn nq_bind_quad(
 /// bnode 四元组集回溯匹配（theirs 逐条消费 × ours 候选扫描；map/used 以副本
 /// 传递——数据集小额，副本代价可忽略）
 fn nq_bnode_quads_match(
-  theirs : Array[@jsonld.JsonLdQuad],
-  ours : Array[@jsonld.JsonLdQuad],
+  theirs : Array[JQuad],
+  ours : Array[JQuad],
   start : Int32,
   map : Map[String, String],
   used : Map[String, Bool],
@@ -584,14 +593,11 @@ fn nq_bnode_quads_match(
 /// 数据集同构判定（README「RDF Dataset Isomorphism」移植——判定器规范形下
 /// 只剩 bnode 标签自由度）：地面四元组多集严格相等 + bnode 四元组集存在
 /// 标签双射。
-fn datasets_isomorphic(
-  a : Array[@jsonld.JsonLdQuad],
-  b : Array[@jsonld.JsonLdQuad],
-) -> Bool {
+fn datasets_isomorphic(a : Array[JQuad], b : Array[JQuad]) -> Bool {
   // RDF 集合语义：双侧先去重（#te036 oracle——expected 引用产物对 index-map
   // 各组同型字面量发射重复三元组；重复在 RDF 集合中无意义）
   let a_set : Map[String, Bool] = Map([])
-  let a_uniq : Array[@jsonld.JsonLdQuad] = []
+  let a_uniq : Array[JQuad] = []
   for q in a {
     let key = nq_quad_render(q)
     if !a_set.contains(key) {
@@ -600,7 +606,7 @@ fn datasets_isomorphic(
     }
   }
   let b_set : Map[String, Bool] = Map([])
-  let b_uniq : Array[@jsonld.JsonLdQuad] = []
+  let b_uniq : Array[JQuad] = []
   for q in b {
     let key = nq_quad_render(q)
     if !b_set.contains(key) {
@@ -613,17 +619,14 @@ fn datasets_isomorphic(
 
 ///|
 /// 去重后的同构核（原 datasets_isomorphic 主体）
-fn nq_datasets_isomorphic_set(
-  a : Array[@jsonld.JsonLdQuad],
-  b : Array[@jsonld.JsonLdQuad],
-) -> Bool {
+fn nq_datasets_isomorphic_set(a : Array[JQuad], b : Array[JQuad]) -> Bool {
   if a.length() != b.length() {
     return false
   }
   let ground_a : Array[String] = []
   let ground_b : Array[String] = []
-  let bnode_a : Array[@jsonld.JsonLdQuad] = []
-  let bnode_b : Array[@jsonld.JsonLdQuad] = []
+  let bnode_a : Array[JQuad] = []
+  let bnode_b : Array[JQuad] = []
   for q in a {
     if nq_quad_has_bnode(q) {
       bnode_a.push(q)
@@ -743,36 +746,31 @@ async test "nquads judge: bnode parse + JSON literal (0008/js01)" {
 ///|
 /// 同构核心：换标不变 / 缺条目红 / 星形错配红（合成数据集——判定面受控）
 test "nquads judge: isomorphism bijection semantics" {
-  let mk = fn(
-    s : String,
-    p : String,
-    o : String,
-    g : String?,
-  ) -> @jsonld.JsonLdQuad {
+  let mk = fn(s : String, p : String, o : String, g : String?) -> JQuad {
     { subject: s, predicate: p, object: o, graph: g, }
   }
   // 星形：两个 bnode 互指 + 各挂地面值
-  let side_a : Array[@jsonld.JsonLdQuad] = [
+  let side_a : Array[JQuad] = [
     mk("_:a", "<p1>", "_:b", None),
     mk("_:b", "<p1>", "_:a", None),
     mk("_:a", "<p2>", "\"v1\"", None),
   ]
   // 换标（a→x, b→y）后同构
-  let side_b : Array[@jsonld.JsonLdQuad] = [
+  let side_b : Array[JQuad] = [
     mk("_:x", "<p1>", "_:y", None),
     mk("_:y", "<p1>", "_:x", None),
     mk("_:x", "<p2>", "\"v1\"", None),
   ]
   assert_true(datasets_isomorphic(side_a, side_b))
   // 换标反置（a→y, b→x）仍同构（双射不挑方向）
-  let side_c : Array[@jsonld.JsonLdQuad] = [
+  let side_c : Array[JQuad] = [
     mk("_:y", "<p1>", "_:x", None),
     mk("_:x", "<p1>", "_:y", None),
     mk("_:y", "<p2>", "\"v1\"", None),
   ]
   assert_true(datasets_isomorphic(side_a, side_c))
   // 结构错配（星形臂互换——1↔2 连边改写）⇒ 无双射
-  let side_d : Array[@jsonld.JsonLdQuad] = [
+  let side_d : Array[JQuad] = [
     mk("_:x", "<p1>", "_:y", None),
     mk("_:y", "<p2>", "_:x", None),
     mk("_:x", "<p2>", "\"v1\"", None),
@@ -808,19 +806,8 @@ async test "nquads judge: suite files self-isomorphic" {
 fn render_nq(quads : Array[@jsonld.JsonLdQuad]) -> String {
   let out = StringBuilder()
   for q in quads {
-    out.write_string(q.subject)
-    out.write_string(" ")
-    out.write_string(q.predicate)
-    out.write_string(" ")
-    out.write_string(q.object)
-    match q.graph {
-      Some(g) => {
-        out.write_string(" ")
-        out.write_string(g)
-      }
-      None => ()
-    }
-    out.write_string(" .\n")
+    out.write_string(q.to_nquads())
+    out.write_string("\n")
   }
   out.to_string()
 }

@@ -54,11 +54,7 @@ fn six_algorithm_report() -> String {
     Ok(quads) => {
       let mut text = ""
       for quad in quads {
-        let head = "\{quad.subject} \{quad.predicate} \{quad.object}"
-        text = match quad.graph {
-          Some(graph) => text + "\{head} \{graph} .\n"
-          None => text + "\{head} .\n"
-        }
+        text = text + quad.to_nquads() + "\n"
       }
       text
     }

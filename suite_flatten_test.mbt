@@ -107,14 +107,16 @@ async test "flatten suite harness: manifest-driven buckets" {
               Ok(v) => v
               Err(_) => fail("\{id}: expected 解析失败")
             }
-            let ours = diag_json_str(@jsonld.canonical_for_suite(flattened))
+            let ours = diag_json_str(
+              @test_support.canonical_for_suite(flattened),
+            )
             let expected = diag_json_str(
-              @jsonld.canonical_for_suite(expected_value),
+              @test_support.canonical_for_suite(expected_value),
             )
             if ours != expected {
               // bnode 双射兜底（引用实现重标签语义——词面位三条断言：谓词键/
               // @id 值/@type 串值；@value 字面量不重标）
-              if !@jsonld.isomorphic_for_suite(flattened, expected_value) {
+              if !@test_support.isomorphic_for_suite(flattened, expected_value) {
                 fail(
                   "\{id}: flatten 对拍不一致\n  ours=\{ours}\n  expect=\{expected}",
                 )
@@ -156,7 +158,7 @@ test "flatten suite judge: bnode bijection semantics" {
   let swap_right = arr([
     obj([("@id", str("_:x")), ("http://ex/p", arr([ref_("_:y")]))]),
   ])
-  assert_true(@jsonld.isomorphic_for_suite(swap_left, swap_right))
+  assert_true(@test_support.isomorphic_for_suite(swap_left, swap_right))
   // 规则二：@type 串值位与谓词键位同入双射（flatten 词面三条断言之二）
   let typed_left = arr([
     obj([
@@ -172,7 +174,7 @@ test "flatten suite judge: bnode bijection semantics" {
       ("_:q", arr([str("v")])),
     ]),
   ])
-  assert_true(@jsonld.isomorphic_for_suite(typed_left, typed_right))
+  assert_true(@test_support.isomorphic_for_suite(typed_left, typed_right))
   // 规则三：@value 字面量串不重标（"_:x" 字面非词面——异文即异构）
   let lit_left = arr([
     obj([
@@ -186,7 +188,7 @@ test "flatten suite judge: bnode bijection semantics" {
       ("http://ex/v", arr([obj([("@value", str("_:y"))])])),
     ]),
   ])
-  assert_false(@jsonld.isomorphic_for_suite(lit_left, lit_right))
+  assert_false(@test_support.isomorphic_for_suite(lit_left, lit_right))
   // 规则四：结构异构否（词数等但入度不等——双射无解）
   let dense_left = arr([
     obj([("@id", str("_:a")), ("http://ex/p", arr([ref_("_:b"), ref_("_:b")]))]),
@@ -196,5 +198,5 @@ test "flatten suite judge: bnode bijection semantics" {
     obj([("@id", str("_:x")), ("http://ex/p", arr([ref_("_:y"), ref_("_:z")]))]),
     obj([("@id", str("_:y"))]),
   ])
-  assert_false(@jsonld.isomorphic_for_suite(dense_left, dense_right))
+  assert_false(@test_support.isomorphic_for_suite(dense_left, dense_right))
 }

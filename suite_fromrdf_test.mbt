@@ -71,12 +71,12 @@ async test "fromRDF suite harness: manifest-driven buckets" {
             Ok(v) => v
             Err(_) => fail("\{id}: expected 解析失败")
           }
-          let ours = diag_json_str(@jsonld.canonical_for_suite(converted))
+          let ours = diag_json_str(@test_support.canonical_for_suite(converted))
           let expected = diag_json_str(
-            @jsonld.canonical_for_suite(expected_value),
+            @test_support.canonical_for_suite(expected_value),
           )
           if ours != expected {
-            if !@jsonld.isomorphic_for_suite(converted, expected_value) {
+            if !@test_support.isomorphic_for_suite(converted, expected_value) {
               fail(
                 "\{id}: fromRDF 对拍不一致\n  ours=\{ours}\n  expect=\{expected}",
               )

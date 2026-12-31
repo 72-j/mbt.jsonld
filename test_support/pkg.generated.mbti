@@ -1,0 +1,21 @@
+// Generated file, DON'T EDIT IT
+package "thy1016/jsonld/test_support"
+
+import {
+  "thy1016/jsonld",
+}
+
+// Values
+pub fn canonical_for_suite(@jsonld.JsonValue) -> @jsonld.JsonValue
+
+pub fn isomorphic_for_suite(@jsonld.JsonValue, @jsonld.JsonValue) -> Bool
+
+pub fn json_canonical(@jsonld.JsonValue) -> @jsonld.JsonValue
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

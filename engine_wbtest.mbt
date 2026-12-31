@@ -114,40 +114,6 @@ test "e7: top-level value-null dropped (119)" {
 }
 
 ///|
-test "e7: suite helper direct calls (370/435/440/484)" {
-  // 对象键序规范形（370 区——json_canonical）
-  match
-    json_canonical(
-      JsonValue::Object([
-        ("b", JsonValue::Number(1)),
-        ("a", JsonValue::Number(2)),
-      ]),
-    ) {
-    JsonValue::Object(pairs) => assert_eq(pairs[0].0, "a")
-    _ => fail("expected canonical object")
-  }
-  // 全序比较：bool 对臂（435）+ 数组前缀臂（440）
-  assert_eq(
-    json_total_compare(JsonValue::Bool(true), JsonValue::Bool(false)),
-    1,
-  )
-  assert_eq(
-    json_total_compare(JsonValue::Bool(false), JsonValue::Bool(true)),
-    -1,
-  )
-  assert_eq(
-    json_total_compare(
-      JsonValue::Array([JsonValue::Number(1)]),
-      JsonValue::Array([JsonValue::Number(1), JsonValue::Number(2)]),
-    ),
-    -1,
-  )
-  // 同构快路径（484——规范词形相等即真）
-  assert_true(isomorphic_for_suite(JsonValue::Number(1), JsonValue::Number(1)))
-  assert_true(!isomorphic_for_suite(JsonValue::Number(1), JsonValue::Number(2)))
-}
-
-///|
 test "jcs_serialize 钉（评审役 R-1 改版）：键 UTF-16 码元序 + JCS 直出" {
   // 键序反例 = json_canonical 的长度序（@id/ex:p/@context）；JCS 键序 =
   // @context < @id < ex:p——本校验改线即红
@@ -200,27 +166,6 @@ test "jcs UTF-16 码元序判别罐 + 非有限数拒绝（RFC 8785）" {
     NonFinite(msg) => "rejected: \{msg}"
   }
   assert_eq(verdict, "rejected: Infinity")
-}
-
-///|
-test "e7: isomorphic bnode graph faces (525/563/606/608)" {
-  // 同构文档：@graph 数组序差 + bnode 标签差（双射重贴）
-  let ours = match
-    parse_json(
-      "{\"@graph\":[{\"@id\":\"_:x\",\"http://p/\":[{\"@value\":1}]},{\"@id\":\"_:y\",\"http://q/\":[{\"@value\":2}]}]}",
-    ) {
-    Ok(v) => v
-    Err(_) => fail("parse failed")
-  }
-  let expected = match
-    parse_json(
-      "{\"@graph\":[{\"@id\":\"_:y\",\"http://q/\":[{\"@value\":2}]},{\"@id\":\"_:x\",\"http://p/\":[{\"@value\":1}]}]}",
-    ) {
-    Ok(v) => v
-    Err(_) => fail("parse failed")
-  }
-  assert_true(isomorphic_for_suite(ours, expected))
-  assert_true(!isomorphic_for_suite(ours, JsonValue::Number(1)))
 }
 
 ///|
@@ -373,14 +318,6 @@ test "e7: compact tail faces (1415-1458)" {
 }
 
 ///|
-fn e8_parse(text : String) -> JsonValue {
-  match parse_json(text) {
-    Ok(v) => v
-    Err(_) => abort("e8 parse failed: " + text)
-  }
-}
-
-///|
 test "e8: entry parse errors (42/1243/1326/1247/1375)" {
   // 顶层解析错：expand_top_values parse 臂（42）；flatten_core 上传臂（1326）
   // 与 flatten with-context 入口上传臂（1243）同笔串联
@@ -482,38 +419,9 @@ test "e8: top-level drop and list arms (119/191)" {
 }
 
 ///|
-test "e8: helper direct faces (370/435/827)" {
-  // json_canonical 数组臂（370——e7 仅对象形）
-  match
-    json_canonical(
-      JsonValue::Array([JsonValue::Number(2), JsonValue::Number(1)]),
-    ) {
-    JsonValue::Array(items) => assert_eq(items[0], JsonValue::Number(2))
-    _ => fail("370: expected canonical array")
-  }
-  // 全序比较 bool 相等臂（435——e7 仅 true/false 异序）
-  assert_eq(json_total_compare(JsonValue::Bool(true), JsonValue::Bool(true)), 0)
-  assert_eq(
-    json_total_compare(JsonValue::Bool(false), JsonValue::Bool(false)),
-    0,
-  )
+test "e8: render_json control escape hex upper arm (827)" {
   // 控制字符 \u 转义 A-F 半位（827——0x0B 低半位 11 → 'B'，55+n 臂）
   assert_true(render_json(JsonValue::String("\u{000b}")).contains("\\u000B"))
-}
-
-///|
-test "e8: iso sort-skip and relabel faces (525/563/606/608)" {
-  // @graph 值非数组 → 排序跳过臂（525）——同形直比真
-  let g_obj = "{\"@graph\":{\"@id\":\"http://a/\",\"http://p/\":\"v\"}}"
-  assert_true(isomorphic_for_suite(e8_parse(g_obj), e8_parse(g_obj)))
-  // @type 数组非串项：收集跳过（563）+ 重标保留（608）——标签差驱动重标
-  let tn = "{\"@id\":\"_:a\",\"@type\":[123],\"http://p/\":\"v\"}"
-  let tn2 = "{\"@id\":\"_:b\",\"@type\":[123],\"http://p/\":\"v\"}"
-  assert_true(isomorphic_for_suite(e8_parse(tn), e8_parse(tn2)))
-  // @type 固定 IRI 不在重标映射 → 保留原形（606）
-  let ti = "{\"@id\":\"_:a\",\"@type\":[\"http://fixed/\"],\"http://p/\":\"v\"}"
-  let ti2 = "{\"@id\":\"_:b\",\"@type\":[\"http://fixed/\"],\"http://p/\":\"v\"}"
-  assert_true(isomorphic_for_suite(e8_parse(ti), e8_parse(ti2)))
 }
 
 ///|

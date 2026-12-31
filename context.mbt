@@ -1,7 +1,7 @@
 ///|
 /// 活动 context：term 定义 + 作用域链
 /// 作用域是树递归的关键——子节点继承父节点 context
-pub(all) struct ActiveContext {
+priv struct ActiveContext {
   base : String?
   vocab : String? // @vocab 声明（相对 IRI 已按 base 解析为绝对）
   terms : Map[String, TermDefinition]
@@ -25,7 +25,7 @@ pub(all) struct ActiveContext {
 
 ///|
 /// 前一 context 快照（type-scoped 批）：只承载回退所需的三个字段
-pub(all) struct PreviousContext {
+priv struct PreviousContext {
   base : String?
   vocab : String?
   terms : Map[String, TermDefinition]
@@ -33,7 +33,7 @@ pub(all) struct PreviousContext {
 
 ///|
 /// term 定义
-pub(all) struct TermDefinition {
+priv struct TermDefinition {
   iri : String?
   datatype : String? // @type 在 term 定义里指向 datatype IRI
   container : ContainerType?
@@ -86,7 +86,7 @@ pub(all) struct TermDefinition {
 
 ///|
 /// 语言/方向成员三态（丙批）
-pub(all) enum LanguageMember {
+priv enum LanguageMember {
   Set(String)
   Null
 }
@@ -94,7 +94,7 @@ pub(all) enum LanguageMember {
 ///|
 /// Context Processing 的调用面旗标（REC 4.1.2 的可选输入；己批扩到五件）——
 /// 用结构体而非相邻裸 bool，防调用点位置错配；面语义见各构造器注释
-pub(all) struct ContextFlags {
+priv struct ContextFlags {
   /// false = 置 previous context（供新节点回退）
   propagate : Bool
   /// true = 允许覆盖受保护 term
@@ -121,7 +121,7 @@ const CONTEXT_CHAIN_LIMIT : Int32 = 32
 /// type-scoped 应用面（REC 5.1.2：不传 override protected、`false for propagate`）——
 /// 故 type-scoped 内空化保护 term 即错（#pr17/#pr18/#pr20/#pr21 oracle）。
 /// 应用面取**新空链** + validate=true（REC expansion 算法不传 remote contexts）
-pub fn ContextFlags::type_scoped() -> ContextFlags {
+fn ContextFlags::type_scoped() -> ContextFlags {
   {
     propagate: false,
     override_protected: false,
@@ -135,7 +135,7 @@ pub fn ContextFlags::type_scoped() -> ContextFlags {
 /// property-scoped 应用面（REC 5.1.2："and true for override protected"；propagate
 /// 默认 true）——故属性作用域内可清保护（#pr06/#pr14/#pr15/#pr16 oracle）。
 /// 应用面取**新空链** + validate=true（REC expansion 13.9.6 不传 remote contexts）
-pub fn ContextFlags::property_scoped() -> ContextFlags {
+fn ContextFlags::property_scoped() -> ContextFlags {
   {
     propagate: true,
     override_protected: true,
@@ -148,7 +148,7 @@ pub fn ContextFlags::property_scoped() -> ContextFlags {
 ///|
 /// 元素级 @context 面（propagate 默认 true、override protected 默认 false）——
 /// 新空链 + validate=true；base_url 留 None（回落 options.base——documentUrl）
-pub fn ContextFlags::element() -> ContextFlags {
+fn ContextFlags::element() -> ContextFlags {
   {
     propagate: true,
     override_protected: false,
@@ -160,7 +160,7 @@ pub fn ContextFlags::element() -> ContextFlags {
 
 ///|
 /// container 类型
-pub(all) enum ContainerType {
+priv enum ContainerType {
   List
   Set
   Language
@@ -172,7 +172,7 @@ pub(all) enum ContainerType {
 
 ///|
 /// Context 处理接口 —— 手写实现（递归策略不 gen）
-pub(open) trait ContextProcessor {
+priv trait ContextProcessor {
   /// 处理本地 context，产新的 ActiveContext（作用域继承）
   /// `flags`：**调用方默认**（四面见 ContextFlags 构造器）——local context 自带的
   /// `@propagate` 成员（REC 4.1.2 步 2）优先于 propagate 默认值

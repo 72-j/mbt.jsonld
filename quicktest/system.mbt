@@ -36,11 +36,11 @@ fn ledger_text(ledger : Array[Int32]) -> String {
 ///|
 /// 引擎 quad → 守恒键（与 pool_key 同构; bnode 标签规约, graph 位缺省当 ""）
 fn quad_key(quad : @jsonld.JsonLdQuad) -> String {
-  let graph = match quad.graph {
-    Some(name) => name
+  let graph = match quad.graph() {
+    Some(name) => name.to_nquads()
     None => ""
   }
-  "\{term_key(quad.subject)}|\{quad.predicate}|\{term_key(quad.object)}|\{graph}"
+  "\{term_key(quad.subject().to_nquads())}|\{quad.predicate().to_nquads()}|\{term_key(quad.object().to_nquads())}|\{graph}"
 }
 
 ///|
@@ -67,12 +67,7 @@ fn same_key_set(left : Array[String], right : Array[String]) -> Bool {
 fn quads_text(quads : Array[@jsonld.JsonLdQuad]) -> String {
   let lines : Array[String] = []
   for quad in quads {
-    let line = match quad.graph {
-      Some(graph) =>
-        "\{quad.subject} \{quad.predicate} \{quad.object} \{graph} ."
-      None => "\{quad.subject} \{quad.predicate} \{quad.object} ."
-    }
-    lines.push(line)
+    lines.push(quad.to_nquads())
   }
   "\{lines.join("\n")}\n"
 }
@@ -128,7 +123,7 @@ fn conserve_verify(system : System) -> Response {
   }
   match @jsonld.from_rdf_document(quads_text(quads_back), bridge_options()) {
     Ok(document_back) =>
-      if @jsonld.isomorphic_for_suite(document, document_back) {
+      if @test_support.isomorphic_for_suite(document, document_back) {
         Continue
       } else {
         Error(1)

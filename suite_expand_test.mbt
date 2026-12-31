@@ -820,10 +820,10 @@ async test "expand suite harness: manifest-driven buckets, all deferred pre-J2" 
           Ok(value) => value
           Err(_) => fail("\{id}: expected output unparseable")
         }
-        if @jsonld.canonical_for_suite(actual) !=
-          @jsonld.canonical_for_suite(expected) {
+        if @test_support.canonical_for_suite(actual) !=
+          @test_support.canonical_for_suite(expected) {
           fail(
-            "\{id}: mismatch GOT=\{diag_json_str(@jsonld.canonical_for_suite(actual))} EXP=\{diag_json_str(@jsonld.canonical_for_suite(expected))}",
+            "\{id}: mismatch GOT=\{diag_json_str(@test_support.canonical_for_suite(actual))} EXP=\{diag_json_str(@test_support.canonical_for_suite(expected))}",
           )
         }
       }

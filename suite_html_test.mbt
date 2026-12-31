@@ -231,10 +231,12 @@ async fn html_expect_json(
     Ok(v) => v
     Err(_) => fail("\{id}: expected 解析失败")
   }
-  let ours = diag_json_str(@jsonld.canonical_for_suite(ours_value))
-  let expected = diag_json_str(@jsonld.canonical_for_suite(expected_value))
+  let ours = diag_json_str(@test_support.canonical_for_suite(ours_value))
+  let expected = diag_json_str(
+    @test_support.canonical_for_suite(expected_value),
+  )
   if ours != expected {
-    if !@jsonld.isomorphic_for_suite(ours_value, expected_value) {
+    if !@test_support.isomorphic_for_suite(ours_value, expected_value) {
       fail("\{id}: 对拍不一致\n  ours=\{ours}\n  expect=\{expected}")
     }
   }

@@ -5,7 +5,8 @@
 
 ///|
 /// 步骤表全量枚举（[[steps]]）
-pub(all) enum JsonLdStep {
+#warnings("-unused_constructor")
+priv enum JsonLdStep {
   ExpansionEntry
   ExpansionExpandValue
   ExpansionExpandArray
@@ -17,7 +18,8 @@ pub(all) enum JsonLdStep {
 
 ///|
 /// 步骤 id（账面对照用）
-pub fn JsonLdStep::id(self : JsonLdStep) -> String {
+#warnings("-unused_value")
+fn JsonLdStep::id(self : JsonLdStep) -> String {
   match self {
     ExpansionEntry => "expansion.entry"
     ExpansionExpandValue => "expansion.expand_value"
@@ -31,7 +33,8 @@ pub fn JsonLdStep::id(self : JsonLdStep) -> String {
 
 ///|
 /// next 边（[[steps]].next；缺省 = 本阶段终点）
-pub fn JsonLdStep::next_step(self : JsonLdStep) -> JsonLdStep? {
+#warnings("-unused_value")
+fn JsonLdStep::next_step(self : JsonLdStep) -> JsonLdStep? {
   match self {
     ExpansionEntry => None
     ExpansionExpandValue => Some(ExpansionPostprocess)
@@ -45,7 +48,7 @@ pub fn JsonLdStep::next_step(self : JsonLdStep) -> JsonLdStep? {
 
 ///|
 /// 形态分派（[[steps]].dispatch；词表 scalar/array/object；未声明步 → None）
-pub fn JsonLdStep::dispatch(self : JsonLdStep, shape : String) -> JsonLdStep? {
+fn JsonLdStep::dispatch(self : JsonLdStep, shape : String) -> JsonLdStep? {
   match self {
     ExpansionEntry =>
       match shape {
@@ -60,7 +63,8 @@ pub fn JsonLdStep::dispatch(self : JsonLdStep, shape : String) -> JsonLdStep? {
 
 ///|
 /// 步骤手写落点（[[steps]].handler_hook；None = 无手写，调度直通）
-pub fn JsonLdStep::handler(self : JsonLdStep) -> String? {
+#warnings("-unused_value")
+fn JsonLdStep::handler(self : JsonLdStep) -> String? {
   match self {
     ExpansionEntry => None
     ExpansionExpandValue => Some("Expander::expand_value")
@@ -74,7 +78,8 @@ pub fn JsonLdStep::handler(self : JsonLdStep) -> String? {
 
 ///|
 /// 关键字路由行（[[keyword_dispatch]]；condition/result 为可枚举词表）
-pub(all) struct JsonLdKeywordRoute {
+#warnings("-unused_field")
+priv struct JsonLdKeywordRoute {
   keyword : String
   condition : String
   action : String
@@ -86,7 +91,8 @@ pub(all) struct JsonLdKeywordRoute {
 
 ///|
 /// 关键字路由（未知键落缺省臂 _term；表无缺省臂时返回 None）
-pub fn jsonld_keyword_route(keyword : String) -> JsonLdKeywordRoute? {
+#warnings("-unused_value")
+fn jsonld_keyword_route(keyword : String) -> JsonLdKeywordRoute? {
   match keyword {
     "@id" =>
       Some(JsonLdKeywordRoute::{
@@ -233,7 +239,8 @@ pub fn jsonld_keyword_route(keyword : String) -> JsonLdKeywordRoute? {
 
 ///|
 /// 关键字路由全表（表序；覆盖门用）
-pub fn jsonld_keyword_routes() -> Array[JsonLdKeywordRoute] {
+#warnings("-unused_value")
+fn jsonld_keyword_routes() -> Array[JsonLdKeywordRoute] {
   [
     JsonLdKeywordRoute::{
       keyword: "@id",
@@ -366,7 +373,8 @@ pub fn jsonld_keyword_routes() -> Array[JsonLdKeywordRoute] {
 
 ///|
 /// IRI 规则路由行（[[iri_rules]]；handler = None 的行走骨架缺省实现）
-pub(all) struct JsonLdIriRoute {
+#warnings("-unused_field")
+priv struct JsonLdIriRoute {
   order : Int32
   kind : String
   condition : String
@@ -376,7 +384,8 @@ pub(all) struct JsonLdIriRoute {
 
 ///|
 /// IRI 规则表（order 升序 = 求值顺序）
-pub fn jsonld_iri_routes() -> Array[JsonLdIriRoute] {
+#warnings("-unused_value")
+fn jsonld_iri_routes() -> Array[JsonLdIriRoute] {
   [
     JsonLdIriRoute::{
       order: 1,

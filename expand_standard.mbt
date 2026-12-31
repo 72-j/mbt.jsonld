@@ -6,7 +6,7 @@
 /// 形态 C（@json）超面。
 
 ///|
-pub(all) struct StandardExpander {}
+priv struct StandardExpander {}
 
 ///|
 /// 显式升格（const §5 同款纪律）——仅列被 Type::method / 引擎形式调用的方法

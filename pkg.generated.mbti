@@ -6,8 +6,6 @@ import {
 }
 
 // Values
-pub fn canonical_for_suite(JsonValue) -> JsonValue
-
 pub fn compact_document(String, String, JsonLdOptions) -> Result[JsonValue, JsonLdError]
 
 pub fn expand_document(String, JsonLdOptions) -> Result[JsonValue, JsonLdError]
@@ -20,17 +18,7 @@ pub fn from_rdf_document(String, JsonLdOptions) -> Result[JsonValue, JsonLdError
 
 pub fn html_script_source(String, String?, String?, Bool) -> Result[HtmlScriptSource, JsonLdError]
 
-pub fn isomorphic_for_suite(JsonValue, JsonValue) -> Bool
-
 pub fn jcs_serialize(JsonValue) -> String raise JcsError
-
-pub fn json_canonical(JsonValue) -> JsonValue
-
-pub fn jsonld_iri_routes() -> Array[JsonLdIriRoute]
-
-pub fn jsonld_keyword_route(String) -> JsonLdKeywordRoute?
-
-pub fn jsonld_keyword_routes() -> Array[JsonLdKeywordRoute]
 
 pub fn parse_json(String) -> Result[JsonValue, JsonLdError]
 
@@ -49,18 +37,6 @@ pub fn JcsError::output(Self, &Logger) -> Unit
 pub fn JcsError::to_string(Self) -> String
 
 // Types and methods
-pub(all) struct ActiveContext {
-  base : String?
-  vocab : String?
-  terms : Map[String, TermDefinition]
-  previous : PreviousContext?
-  default_language : String?
-  default_direction : String?
-  mut compact_by_iri : Map[String, Array[String]]?
-  mut compact_reverse : Array[(String, String)]?
-  mut compact_prefixes : Array[(String, String)]?
-}
-
 #derive(Eq)
 pub(all) enum C14nHashAlgorithm {
   Sha256
@@ -68,59 +44,6 @@ pub(all) enum C14nHashAlgorithm {
 }
 pub fn C14nHashAlgorithm::equal(Self, Self) -> Bool
 pub fn C14nHashAlgorithm::not_equal(Self, Self) -> Bool
-
-pub(all) enum ContainerType {
-  List
-  Set
-  Language
-  Index
-  Id
-  Type
-  Graph
-}
-
-pub(all) struct ContextFlags {
-  propagate : Bool
-  override_protected : Bool
-  base_url : String?
-  remote_contexts : Array[String]
-  validate_scoped : Bool
-}
-pub fn ContextFlags::element() -> Self
-pub fn ContextFlags::property_scoped() -> Self
-pub fn ContextFlags::type_scoped() -> Self
-
-#derive(@debug.Debug)
-pub(all) struct ExpandedLiteral {
-  mut value : String
-  mut datatype : String?
-  mut language : String?
-  mut direction : String?
-  mut raw : JsonValue?
-  mut index : String?
-  mut included : Array[ExpandedNode]?
-}
-pub fn ExpandedLiteral::to_repr(Self) -> @debug.Repr
-
-#derive(@debug.Debug)
-pub(all) struct ExpandedNode {
-  mut id : String?
-  types : Array[String]
-  properties : Array[(String, Array[ExpandedValue])]
-  reverse_props : Array[(String, Array[ExpandedValue])]
-  mut graph : Array[ExpandedValue]?
-  mut included : Array[ExpandedNode]?
-  mut index : String?
-}
-pub fn ExpandedNode::to_repr(Self) -> @debug.Repr
-
-#derive(@debug.Debug)
-pub(all) enum ExpandedValue {
-  Node(ExpandedNode)
-  Value(ExpandedLiteral)
-  List(Array[ExpandedValue], index~ : String?)
-}
-pub fn ExpandedValue::to_repr(Self) -> @debug.Repr
 
 pub struct HtmlScriptSource {
   source : String
@@ -147,24 +70,6 @@ pub fn JsonLdError::output(Self, &Logger) -> Unit
 pub fn JsonLdError::to_repr(Self) -> @debug.Repr
 pub fn JsonLdError::to_string(Self) -> String
 
-pub(all) struct JsonLdIriRoute {
-  order : Int32
-  kind : String
-  condition : String
-  action : String
-  handler : String?
-}
-
-pub(all) struct JsonLdKeywordRoute {
-  keyword : String
-  condition : String
-  action : String
-  result : String
-  args_vocab : Bool?
-  args_document_relative : Bool?
-  handler : String?
-}
-
 pub(all) struct JsonLdOptions {
   base : String?
   expand_context : JsonValue?
@@ -181,28 +86,18 @@ pub(all) struct JsonLdOptions {
 }
 pub fn JsonLdOptions::default() -> Self
 
-#derive(@debug.Debug)
-pub(all) struct JsonLdQuad {
-  subject : String
-  predicate : String
-  object : String
-  graph : String?
+#derive(Eq, @debug.Debug)
+pub struct JsonLdQuad {
+  // private fields
 }
+pub fn JsonLdQuad::equal(Self, Self) -> Bool
+pub fn JsonLdQuad::graph(Self) -> RdfTerm?
+pub fn JsonLdQuad::not_equal(Self, Self) -> Bool
+pub fn JsonLdQuad::object(Self) -> RdfTerm
+pub fn JsonLdQuad::predicate(Self) -> RdfTerm
+pub fn JsonLdQuad::subject(Self) -> RdfTerm
+pub fn JsonLdQuad::to_nquads(Self) -> String
 pub fn JsonLdQuad::to_repr(Self) -> @debug.Repr
-
-pub(all) enum JsonLdStep {
-  ExpansionEntry
-  ExpansionExpandValue
-  ExpansionExpandArray
-  ExpansionExpandObject
-  ExpansionPostprocess
-  TordfEntry
-  TordfEmit
-}
-pub fn JsonLdStep::dispatch(Self, String) -> Self?
-pub fn JsonLdStep::handler(Self) -> String?
-pub fn JsonLdStep::id(Self) -> String
-pub fn JsonLdStep::next_step(Self) -> Self?
 
 #derive(Eq, @debug.Debug)
 pub(all) enum JsonValue {
@@ -217,17 +112,6 @@ pub fn JsonValue::equal(Self, Self) -> Bool
 pub fn JsonValue::not_equal(Self, Self) -> Bool
 pub fn JsonValue::to_repr(Self) -> @debug.Repr
 
-pub(all) enum LanguageMember {
-  Set(String)
-  Null
-}
-
-pub(all) struct PreviousContext {
-  base : String?
-  vocab : String?
-  terms : Map[String, TermDefinition]
-}
-
 #derive(@debug.Debug)
 pub(all) enum ProcessingMode {
   JsonLd10
@@ -235,61 +119,27 @@ pub(all) enum ProcessingMode {
 }
 pub fn ProcessingMode::to_repr(Self) -> @debug.Repr
 
-pub(all) struct StandardExpander {
-}
-
-pub(all) struct TermDefinition {
-  iri : String?
+#derive(Eq, @debug.Debug)
+pub(all) struct RdfLiteral {
+  value : String
   datatype : String?
-  container : ContainerType?
-  reverse : String?
-  graph_secondary : ContainerType?
-  local_context : JsonValue?
-  context_base_url : String?
-  index_mapping : String?
-  is_protected : Bool
-  is_prefix : Bool?
-  language_mapping : LanguageMember?
-  direction_mapping : LanguageMember?
-  nest : String?
-  simple_form : Bool
-  graph_set : Bool
-  container_set : Bool
+  language : String?
 }
+pub fn RdfLiteral::equal(Self, Self) -> Bool
+pub fn RdfLiteral::not_equal(Self, Self) -> Bool
+pub fn RdfLiteral::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum RdfTerm {
+  Iri(String)
+  BlankNode(String)
+  Literal(RdfLiteral)
+}
+pub fn RdfTerm::equal(Self, Self) -> Bool
+pub fn RdfTerm::not_equal(Self, Self) -> Bool
+pub fn RdfTerm::to_nquads(Self) -> String
+pub fn RdfTerm::to_repr(Self) -> @debug.Repr
 
 // Type aliases
 
 // Traits
-pub(open) trait ContextProcessor {
-  fn process_context(Self, ActiveContext, JsonValue, ContextFlags, JsonLdOptions) -> Result[ActiveContext, JsonLdError]
-}
-
-pub(open) trait Expander {
-  fn expand_element(Self, ActiveContext, JsonValue, String?, JsonLdOptions) -> Result[ExpandedValue?, JsonLdError]
-  fn expand_value(Self, ActiveContext, JsonValue, String?) -> Result[ExpandedValue?, JsonLdError]
-  fn expand_array(Self, ActiveContext, Array[JsonValue], String?, JsonLdOptions) -> Result[ExpandedValue, JsonLdError]
-  fn expand_term(Self, ActiveContext, String, JsonValue, String?, JsonLdOptions) -> Result[Array[ExpandedValue], JsonLdError]
-  fn postprocess_value(Self, ActiveContext, ExpandedValue) -> Result[ExpandedValue, JsonLdError]
-  fn set_language(Self, ActiveContext, JsonValue) -> Result[ExpandedValue, JsonLdError]
-  fn set_direction(Self, ActiveContext, JsonValue) -> Result[ExpandedValue, JsonLdError]
-  fn expand_list(Self, ActiveContext, JsonValue, String?, JsonLdOptions) -> Result[ExpandedValue, JsonLdError]
-  fn expand_set(Self, ActiveContext, JsonValue, String?, JsonLdOptions) -> Result[ExpandedValue, JsonLdError]
-  fn expand_graph(Self, ActiveContext, JsonValue, String?, JsonLdOptions) -> Result[ExpandedValue, JsonLdError]
-  fn expand_reverse(Self, ActiveContext, JsonValue, String?, JsonLdOptions) -> Result[ExpandedValue, JsonLdError]
-  fn expand_nest(Self, ActiveContext, JsonValue, String?, JsonLdOptions) -> Result[ExpandedValue, JsonLdError]
-  fn expand_included(Self, ActiveContext, JsonValue, String?, JsonLdOptions) -> Result[ExpandedValue, JsonLdError]
-  fn set_index(Self, ActiveContext, JsonValue) -> Result[ExpandedValue, JsonLdError]
-}
-
-pub(open) trait IriExpander {
-  fn expand_iri(Self, ActiveContext, String, Bool, Bool) -> Result[String, JsonLdError]
-  fn handle_keyword(Self, String) -> Result[String, JsonLdError]
-  fn expand_compact(Self, ActiveContext, String, Bool, Bool) -> Result[String, JsonLdError]
-  fn concat_vocab(Self, ActiveContext, String) -> Result[String, JsonLdError]
-  fn resolve_base(Self, ActiveContext, String) -> Result[String, JsonLdError]
-  fn lookup_term(Self, ActiveContext, String) -> Result[String, JsonLdError]
-}
-
-pub(open) trait ToRdfProcessor {
-  fn node_to_quads(Self, Array[ExpandedValue], JsonLdOptions) -> Result[Array[JsonLdQuad], JsonLdError]
-}

@@ -26,8 +26,8 @@ let trait_whitelist : Array[String] = [
 
 ///|
 /// mock 统一失败体
-fn[T] mock_err() -> Result[T, @jsonld.JsonLdError] {
-  Err(@jsonld.JsonLdError::Unsupported("interface gate mock"))
+fn[T] mock_err() -> Result[T, JsonLdError] {
+  Err(JsonLdError::Unsupported("interface gate mock"))
 }
 
 ///|
@@ -36,7 +36,7 @@ struct MockHooks {}
 
 ///|
 /// Expander 全量 mock（with 形逐条实现）
-impl @jsonld.Expander for MockHooks with fn expand_element(
+impl Expander for MockHooks with fn expand_element(
   _self,
   _active,
   _element,
@@ -47,7 +47,7 @@ impl @jsonld.Expander for MockHooks with fn expand_element(
 }
 
 ///|
-impl @jsonld.Expander for MockHooks with fn expand_value(
+impl Expander for MockHooks with fn expand_value(
   _self,
   _active,
   _value,
@@ -57,7 +57,7 @@ impl @jsonld.Expander for MockHooks with fn expand_value(
 }
 
 ///|
-impl @jsonld.Expander for MockHooks with fn expand_array(
+impl Expander for MockHooks with fn expand_array(
   _self,
   _active,
   _items,
@@ -68,7 +68,7 @@ impl @jsonld.Expander for MockHooks with fn expand_array(
 }
 
 ///|
-impl @jsonld.Expander for MockHooks with fn expand_term(
+impl Expander for MockHooks with fn expand_term(
   _self,
   _active,
   _term,
@@ -80,30 +80,22 @@ impl @jsonld.Expander for MockHooks with fn expand_term(
 }
 
 ///|
-impl @jsonld.Expander for MockHooks with fn postprocess_value(
-  _self,
-  _active,
-  _value,
-) {
+impl Expander for MockHooks with fn postprocess_value(_self, _active, _value) {
   mock_err()
 }
 
 ///|
-impl @jsonld.Expander for MockHooks with fn set_language(_self, _active, _value) {
+impl Expander for MockHooks with fn set_language(_self, _active, _value) {
   mock_err()
 }
 
 ///|
-impl @jsonld.Expander for MockHooks with fn set_direction(
-  _self,
-  _active,
-  _value,
-) {
+impl Expander for MockHooks with fn set_direction(_self, _active, _value) {
   mock_err()
 }
 
 ///|
-impl @jsonld.Expander for MockHooks with fn expand_list(
+impl Expander for MockHooks with fn expand_list(
   _self,
   _active,
   _value,
@@ -114,7 +106,7 @@ impl @jsonld.Expander for MockHooks with fn expand_list(
 }
 
 ///|
-impl @jsonld.Expander for MockHooks with fn expand_set(
+impl Expander for MockHooks with fn expand_set(
   _self,
   _active,
   _value,
@@ -125,7 +117,7 @@ impl @jsonld.Expander for MockHooks with fn expand_set(
 }
 
 ///|
-impl @jsonld.Expander for MockHooks with fn expand_graph(
+impl Expander for MockHooks with fn expand_graph(
   _self,
   _active,
   _value,
@@ -136,7 +128,7 @@ impl @jsonld.Expander for MockHooks with fn expand_graph(
 }
 
 ///|
-impl @jsonld.Expander for MockHooks with fn expand_reverse(
+impl Expander for MockHooks with fn expand_reverse(
   _self,
   _active,
   _value,
@@ -147,7 +139,7 @@ impl @jsonld.Expander for MockHooks with fn expand_reverse(
 }
 
 ///|
-impl @jsonld.Expander for MockHooks with fn expand_nest(
+impl Expander for MockHooks with fn expand_nest(
   _self,
   _active,
   _value,
@@ -158,7 +150,7 @@ impl @jsonld.Expander for MockHooks with fn expand_nest(
 }
 
 ///|
-impl @jsonld.Expander for MockHooks with fn expand_included(
+impl Expander for MockHooks with fn expand_included(
   _self,
   _active,
   _value,
@@ -169,13 +161,13 @@ impl @jsonld.Expander for MockHooks with fn expand_included(
 }
 
 ///|
-impl @jsonld.Expander for MockHooks with fn set_index(_self, _active, _value) {
+impl Expander for MockHooks with fn set_index(_self, _active, _value) {
   mock_err()
 }
 
 ///|
 /// IriExpander 全量 mock（with 形逐条实现）
-impl @jsonld.IriExpander for MockHooks with fn expand_iri(
+impl IriExpander for MockHooks with fn expand_iri(
   _self,
   _active,
   _value,
@@ -186,12 +178,12 @@ impl @jsonld.IriExpander for MockHooks with fn expand_iri(
 }
 
 ///|
-impl @jsonld.IriExpander for MockHooks with fn handle_keyword(_self, _value) {
+impl IriExpander for MockHooks with fn handle_keyword(_self, _value) {
   mock_err()
 }
 
 ///|
-impl @jsonld.IriExpander for MockHooks with fn expand_compact(
+impl IriExpander for MockHooks with fn expand_compact(
   _self,
   _active,
   _value,
@@ -202,35 +194,23 @@ impl @jsonld.IriExpander for MockHooks with fn expand_compact(
 }
 
 ///|
-impl @jsonld.IriExpander for MockHooks with fn concat_vocab(
-  _self,
-  _active,
-  _value,
-) {
+impl IriExpander for MockHooks with fn concat_vocab(_self, _active, _value) {
   mock_err()
 }
 
 ///|
-impl @jsonld.IriExpander for MockHooks with fn resolve_base(
-  _self,
-  _active,
-  _value,
-) {
+impl IriExpander for MockHooks with fn resolve_base(_self, _active, _value) {
   mock_err()
 }
 
 ///|
-impl @jsonld.IriExpander for MockHooks with fn lookup_term(
-  _self,
-  _active,
-  _value,
-) {
+impl IriExpander for MockHooks with fn lookup_term(_self, _active, _value) {
   mock_err()
 }
 
 ///|
 /// ContextProcessor 全量 mock（with 形逐条实现）
-impl @jsonld.ContextProcessor for MockHooks with fn process_context(
+impl ContextProcessor for MockHooks with fn process_context(
   _self,
   _active,
   _local_context,
@@ -242,7 +222,7 @@ impl @jsonld.ContextProcessor for MockHooks with fn process_context(
 
 ///|
 /// ToRdfProcessor 全量 mock（with 形逐条实现）
-impl @jsonld.ToRdfProcessor for MockHooks with fn node_to_quads(
+impl ToRdfProcessor for MockHooks with fn node_to_quads(
   _self,
   _expanded,
   _options,
@@ -252,15 +232,15 @@ impl @jsonld.ToRdfProcessor for MockHooks with fn node_to_quads(
 
 ///|
 /// 生成面全量步骤（JsonLdStep 变体；生成物每加一步须同笔补此处 —— 与 table_handlers 同款双录）
-fn all_jsonld_steps() -> Array[@jsonld.JsonLdStep] {
+fn all_jsonld_steps() -> Array[JsonLdStep] {
   [
-    @jsonld.JsonLdStep::ExpansionEntry,
-    @jsonld.JsonLdStep::ExpansionExpandValue,
-    @jsonld.JsonLdStep::ExpansionExpandArray,
-    @jsonld.JsonLdStep::ExpansionExpandObject,
-    @jsonld.JsonLdStep::ExpansionPostprocess,
-    @jsonld.JsonLdStep::TordfEntry,
-    @jsonld.JsonLdStep::TordfEmit,
+    JsonLdStep::ExpansionEntry,
+    JsonLdStep::ExpansionExpandValue,
+    JsonLdStep::ExpansionExpandArray,
+    JsonLdStep::ExpansionExpandObject,
+    JsonLdStep::ExpansionPostprocess,
+    JsonLdStep::TordfEntry,
+    JsonLdStep::TordfEmit,
   ]
 }
 
@@ -269,15 +249,15 @@ fn all_jsonld_steps() -> Array[@jsonld.JsonLdStep] {
 /// 数据源 = 编译后的生成模块 pub 面（JsonLdStep::handler / jsonld_keyword_routes()
 /// / jsonld_iri_routes()）；该生成物 ≡ 源表（jsonld_gen.toml）由**外层**黄金门
 /// 逐字节把关，故本门不再直读 toml —— 本仓据此去除对 `thy1016/bitbang/skelgen` 的依赖。
-async test "interface gate: every generated handler resolves to a declared trait method" {
+test "interface gate: every generated handler resolves to a declared trait method" {
   let hooks : Array[String?] = []
   for step in all_jsonld_steps() {
     hooks.push(step.handler())
   }
-  for row in @jsonld.jsonld_keyword_routes() {
+  for row in jsonld_keyword_routes() {
     hooks.push(row.handler)
   }
-  for row in @jsonld.jsonld_iri_routes() {
+  for row in jsonld_iri_routes() {
     hooks.push(row.handler)
   }
   let seen : Map[String, Int32] = Map([])
@@ -303,9 +283,9 @@ async test "interface gate: every generated handler resolves to a declared trait
 
 ///|
 /// mock 可用性烟雾：四 trait 各调一法，命中 Unsupported 即通过（impl 非死码）
-async test "interface gate smoke: mock surface is callable" {
+test "interface gate smoke: mock surface is callable" {
   let mock = MockHooks::{ }
-  let active = @jsonld.ActiveContext::{
+  let active = ActiveContext::{
     base: None,
     vocab: None,
     terms: Map([]),
@@ -316,7 +296,7 @@ async test "interface gate smoke: mock surface is callable" {
     compact_reverse: None,
     compact_prefixes: None,
   }
-  let options = @jsonld.JsonLdOptions::{
+  let options = JsonLdOptions::{
     load_context: None,
     rdf_direction: None,
     produce_generalized_rdf: false,
@@ -326,31 +306,31 @@ async test "interface gate smoke: mock surface is callable" {
     omit_graph: false,
     base: None,
     expand_context: None,
-    processing_mode: @jsonld.ProcessingMode::JsonLd11,
+    processing_mode: ProcessingMode::JsonLd11,
     use_native_types: false,
     use_rdf_type: false,
   }
-  match @jsonld.Expander::set_language(mock, active, @jsonld.JsonValue::Null) {
-    Err(@jsonld.JsonLdError::Unsupported(_)) => ()
+  match Expander::set_language(mock, active, JsonValue::Null) {
+    Err(JsonLdError::Unsupported(_)) => ()
     _ => fail("expected Unsupported")
   }
-  match @jsonld.IriExpander::handle_keyword(mock, "@id") {
-    Err(@jsonld.JsonLdError::Unsupported(_)) => ()
+  match IriExpander::handle_keyword(mock, "@id") {
+    Err(JsonLdError::Unsupported(_)) => ()
     _ => fail("expected Unsupported")
   }
   match
-    @jsonld.ContextProcessor::process_context(
+    ContextProcessor::process_context(
       mock,
       active,
-      @jsonld.JsonValue::Null,
-      @jsonld.ContextFlags::element(),
+      JsonValue::Null,
+      ContextFlags::element(),
       options,
     ) {
-    Err(@jsonld.JsonLdError::Unsupported(_)) => ()
+    Err(JsonLdError::Unsupported(_)) => ()
     _ => fail("expected Unsupported")
   }
-  match @jsonld.ToRdfProcessor::node_to_quads(mock, [], options) {
-    Err(@jsonld.JsonLdError::Unsupported(_)) => ()
+  match ToRdfProcessor::node_to_quads(mock, [], options) {
+    Err(JsonLdError::Unsupported(_)) => ()
     _ => fail("expected Unsupported")
   }
 }
@@ -372,9 +352,7 @@ test "gen surface: next_step table + dispatch fallback arms (35/55/57)" {
     }
   }
   // dispatch 形状白名单 {scalar,array,object} 外 → None（55）
-  assert_true(@jsonld.JsonLdStep::ExpansionEntry.dispatch("weird") is None)
+  assert_true(JsonLdStep::ExpansionEntry.dispatch("weird") is None)
   // 非入口步（分派仅 ExpansionEntry 声明）→ None（57）
-  assert_true(
-    @jsonld.JsonLdStep::ExpansionPostprocess.dispatch("scalar") is None,
-  )
+  assert_true(JsonLdStep::ExpansionPostprocess.dispatch("scalar") is None)
 }

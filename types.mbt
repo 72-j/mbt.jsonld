@@ -108,20 +108,43 @@ pub fn JsonLdOptions::default() -> JsonLdOptions {
 }
 
 ///|
+/// [0079] 消警：Eq/Debug 派生显式升格
+pub extend JsonLdQuad with Eq::{not_equal, equal}
+
+///|
 /// [0079] 消警：Debug 派生的 to_repr 显式升格
 pub extend JsonLdQuad with @moonbitlang/core/debug.Debug::{to_repr}
 
 ///|
-/// [0079] 消警：Debug 派生的 to_repr 显式升格
-pub extend ExpandedLiteral with @moonbitlang/core/debug.Debug::{to_repr}
+/// [0079] 消警：Eq/Debug 派生显式升格
+pub extend RdfLiteral with Eq::{not_equal, equal}
 
 ///|
 /// [0079] 消警：Debug 派生的 to_repr 显式升格
-pub extend ExpandedValue with @moonbitlang/core/debug.Debug::{to_repr}
+pub extend RdfLiteral with @moonbitlang/core/debug.Debug::{to_repr}
+
+///|
+/// [0079] 消警：Eq/Debug 派生显式升格
+pub extend RdfTerm with Eq::{not_equal, equal}
 
 ///|
 /// [0079] 消警：Debug 派生的 to_repr 显式升格
-pub extend ExpandedNode with @moonbitlang/core/debug.Debug::{to_repr}
+pub extend RdfTerm with @moonbitlang/core/debug.Debug::{to_repr}
+
+///|
+/// [0079] 消警：Debug 派生的 to_repr 显式升格
+#warnings("-unused_value")
+extend ExpandedLiteral with @moonbitlang/core/debug.Debug::{to_repr}
+
+///|
+/// [0079] 消警：Debug 派生的 to_repr 显式升格
+#warnings("-unused_value")
+extend ExpandedValue with @moonbitlang/core/debug.Debug::{to_repr}
+
+///|
+/// [0079] 消警：Debug 派生的 to_repr 显式升格
+#warnings("-unused_value")
+extend ExpandedNode with @moonbitlang/core/debug.Debug::{to_repr}
 
 ///|
 /// [0079] 消警：Debug 派生的 to_repr 显式升格
@@ -139,7 +162,7 @@ pub(all) enum ProcessingMode {
 /// 展开后的节点对象（树递归的中间态）
 /// 字段只列骨架需要的；完整字段随覆盖面扩展
 #derive(Debug)
-pub(all) struct ExpandedNode {
+priv struct ExpandedNode {
   /// 节点标识（@container @id 映射批起为 mut：条目无 @id 时由 id map 索引写入——
   /// REC "if item does not have the entry @id, add …"，#tm001/#tm005 oracle）
   mut id : String?
@@ -160,7 +183,7 @@ pub(all) struct ExpandedNode {
 ///|
 /// 展开后的值（@value / @list / @set / 节点）
 #derive(Debug)
-pub(all) enum ExpandedValue {
+priv enum ExpandedValue {
   Node(ExpandedNode)
   Value(ExpandedLiteral)
   /// index 槽（{@index,@list} 值对象贯通：展开收 index、压缩出
@@ -179,7 +202,7 @@ const EXPLICIT_NULL_ID : String = ""
 /// 展开后的字面量
 /// datatype = @type（IRI）；数值/布尔字面量以词形入 value（xsd 词形挂 toRDF 面）
 #derive(Debug)
-pub(all) struct ExpandedLiteral {
+priv struct ExpandedLiteral {
   mut value : String
   mut datatype : String?
   mut language : String?
@@ -195,11 +218,102 @@ pub(all) struct ExpandedLiteral {
 }
 
 ///|
-/// RDF 四元组（与现有 trig/nquads 产物同形，便于复用发射层）
-#derive(Debug)
-pub(all) struct JsonLdQuad {
-  subject : String
-  predicate : String
-  object : String
-  graph : String?
+/// RDF 字面量（结构化词项；value 为未转义词形）
+#derive(Eq, Debug)
+pub(all) struct RdfLiteral {
+  value : String
+  datatype : String?
+  language : String?
+}
+
+///|
+/// RDF 词项（结构化；Iri 为裸 IRI，BlankNode 为不含 `_:` 的标签）
+#derive(Eq, Debug)
+pub(all) enum RdfTerm {
+  Iri(String)
+  BlankNode(String)
+  Literal(RdfLiteral)
+}
+
+///|
+/// RDF 四元组（结构化词项；graph=None = 默认图）。opaque 类型：
+/// 字段经访问器读取，N-Quads 文本经 `to_nquads()` 输出。
+#warnings("-pub_struct_all_private")
+#derive(Eq, Debug)
+pub struct JsonLdQuad {
+  priv subject : RdfTerm
+  priv predicate : RdfTerm
+  priv object : RdfTerm
+  priv graph : RdfTerm?
+}
+
+///|
+pub fn JsonLdQuad::subject(self : JsonLdQuad) -> RdfTerm {
+  self.subject
+}
+
+///|
+pub fn JsonLdQuad::predicate(self : JsonLdQuad) -> RdfTerm {
+  self.predicate
+}
+
+///|
+pub fn JsonLdQuad::object(self : JsonLdQuad) -> RdfTerm {
+  self.object
+}
+
+///|
+pub fn JsonLdQuad::graph(self : JsonLdQuad) -> RdfTerm? {
+  self.graph
+}
+
+///|
+/// RDF 字面量值转义（N-Quads）
+fn rdf_escape_literal(value : String) -> String {
+  let out = StringBuilder()
+  for ch in value {
+    match ch {
+      '\\' => out.write_string("\\\\")
+      '"' => out.write_string("\\\"")
+      '\n' => out.write_string("\\n")
+      '\r' => out.write_string("\\r")
+      '\t' => out.write_string("\\t")
+      _ => out.write_char(ch)
+    }
+  }
+  out.to_string()
+}
+
+///|
+/// RDF 词项 → N-Quads 词面
+pub fn RdfTerm::to_nquads(self : RdfTerm) -> String {
+  match self {
+    Iri(iri) => "<\{iri}>"
+    BlankNode(label) => "_:\{label}"
+    Literal(lit) => {
+      let base = "\"" + rdf_escape_literal(lit.value) + "\""
+      match lit.language {
+        Some(lang) => base + "@" + lang
+        None =>
+          match lit.datatype {
+            Some(dt) => base + "^^<" + dt + ">"
+            None => base
+          }
+      }
+    }
+  }
+}
+
+///|
+/// 四元组 → 单行 N-Quads（含终止 ` .`）
+pub fn JsonLdQuad::to_nquads(self : JsonLdQuad) -> String {
+  let head = self.subject.to_nquads() +
+    " " +
+    self.predicate.to_nquads() +
+    " " +
+    self.object.to_nquads()
+  match self.graph {
+    Some(g) => head + " " + g.to_nquads() + " ."
+    None => head + " ."
+  }
 }
