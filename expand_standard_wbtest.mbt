@@ -152,9 +152,6 @@ test "contract smoke: pending hooks refuse politely (red-not-wrong)" {
     }
     _ => fail("postprocess: expected normalized literal")
   }
-  assert_true(
-    Expander::set_language(e, active, JsonValue::Null) is Err(Unsupported(_)),
-  )
   // 批9 直调（3141/3144）：语言非空走 `_` 保留臂；空方向走守卫臂清除——
   // pub 面值对象方向恒 None，白盒直调校验归一契约
   match
@@ -177,36 +174,6 @@ test "contract smoke: pending hooks refuse politely (red-not-wrong)" {
     }
     _ => fail("postprocess: expected language kept, direction cleared")
   }
-  assert_true(
-    Expander::set_direction(e, active, JsonValue::Null) is Err(Unsupported(_)),
-  )
-  assert_true(
-    Expander::expand_list(e, active, JsonValue::Null, None, options)
-    is Err(Unsupported(_)),
-  )
-  assert_true(
-    Expander::expand_set(e, active, JsonValue::Null, None, options)
-    is Err(Unsupported(_)),
-  )
-  assert_true(
-    Expander::expand_graph(e, active, JsonValue::Null, None, options)
-    is Err(Unsupported(_)),
-  )
-  assert_true(
-    Expander::expand_reverse(e, active, JsonValue::Null, None, options)
-    is Err(Unsupported(_)),
-  )
-  assert_true(
-    Expander::expand_nest(e, active, JsonValue::Null, None, options)
-    is Err(Unsupported(_)),
-  )
-  assert_true(
-    Expander::expand_included(e, active, JsonValue::Null, None, options)
-    is Err(Unsupported(_)),
-  )
-  assert_true(
-    Expander::set_index(e, active, JsonValue::Null) is Err(Unsupported(_)),
-  )
   assert_true(IriExpander::handle_keyword(e, "@id") is Ok("@id"))
   // expand_compact 已实现（②批）：未声明前缀 = 非错误拒绝（落链由 expand_iri）——烟雾待办项翻转
   assert_true(

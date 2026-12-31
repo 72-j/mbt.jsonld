@@ -1,5 +1,7 @@
 ///|
-/// JSON-LD expansion 引擎：gen 调度面（gen.mbt）+ 手写钩子（expand_standard.mbt）的装配层。
+/// JSON-LD expansion 引擎：gen 调度面（gen.mbt）+ 手写钩子的装配层
+/// （`expansion_body.mbt` / `context_processing.mbt` / `term_definition.mbt` /
+/// `iri_rules.mbt` / `container_map.mbt` / `frame.mbt`）。
 /// 引擎只做调度与顶层形态（解析 → 入口分派 → 顶层展开 → 序列化）；语义全部在钩子。
 
 ///|

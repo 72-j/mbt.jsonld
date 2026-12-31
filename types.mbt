@@ -8,7 +8,7 @@ pub(all) enum JsonLdError {
   InvalidIri(String) // IRI 展开失败
   InvalidValue(String) // @value 形态非法
   InvalidList(String) // @list 形态非法
-  Unsupported(String) // 未实现/不在范围（如 framing）
+  Unsupported(String) // 未实现/不在范围/资源上限（非 spec 语法错）
   ContextOverflow(String) // 远程 context 链深超限（己批——REC 4.1.2 步 5.2.3）
   // HTML 面（REC 9.5——JSON-LD 1.1 API REC 错误码实名循包内先例）
   LoadingDocumentFailed(String) // 输入文档装载失败（fragment 未命中 / 无 JSON-LD script）

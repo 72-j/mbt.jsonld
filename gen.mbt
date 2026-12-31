@@ -132,7 +132,7 @@ fn jsonld_keyword_route(keyword : String) -> JsonLdKeywordRoute? {
         result: "value_object",
         args_vocab: None,
         args_document_relative: None,
-        handler: Some("Expander::set_language"),
+        handler: None,
       })
     "@direction" =>
       Some(JsonLdKeywordRoute::{
@@ -142,7 +142,7 @@ fn jsonld_keyword_route(keyword : String) -> JsonLdKeywordRoute? {
         result: "value_object",
         args_vocab: None,
         args_document_relative: None,
-        handler: Some("Expander::set_direction"),
+        handler: None,
       })
     "@list" =>
       Some(JsonLdKeywordRoute::{
@@ -152,7 +152,7 @@ fn jsonld_keyword_route(keyword : String) -> JsonLdKeywordRoute? {
         result: "list_object",
         args_vocab: None,
         args_document_relative: None,
-        handler: Some("Expander::expand_list"),
+        handler: None,
       })
     "@set" =>
       Some(JsonLdKeywordRoute::{
@@ -162,7 +162,7 @@ fn jsonld_keyword_route(keyword : String) -> JsonLdKeywordRoute? {
         result: "array",
         args_vocab: None,
         args_document_relative: None,
-        handler: Some("Expander::expand_set"),
+        handler: None,
       })
     "@graph" =>
       Some(JsonLdKeywordRoute::{
@@ -172,7 +172,7 @@ fn jsonld_keyword_route(keyword : String) -> JsonLdKeywordRoute? {
         result: "graph",
         args_vocab: None,
         args_document_relative: None,
-        handler: Some("Expander::expand_graph"),
+        handler: None,
       })
     "@reverse" =>
       Some(JsonLdKeywordRoute::{
@@ -182,7 +182,7 @@ fn jsonld_keyword_route(keyword : String) -> JsonLdKeywordRoute? {
         result: "property",
         args_vocab: None,
         args_document_relative: None,
-        handler: Some("Expander::expand_reverse"),
+        handler: None,
       })
     "@nest" =>
       Some(JsonLdKeywordRoute::{
@@ -192,7 +192,7 @@ fn jsonld_keyword_route(keyword : String) -> JsonLdKeywordRoute? {
         result: "property",
         args_vocab: None,
         args_document_relative: None,
-        handler: Some("Expander::expand_nest"),
+        handler: None,
       })
     "@included" =>
       Some(JsonLdKeywordRoute::{
@@ -202,7 +202,7 @@ fn jsonld_keyword_route(keyword : String) -> JsonLdKeywordRoute? {
         result: "array",
         args_vocab: None,
         args_document_relative: None,
-        handler: Some("Expander::expand_included"),
+        handler: None,
       })
     "@index" =>
       Some(JsonLdKeywordRoute::{
@@ -212,7 +212,7 @@ fn jsonld_keyword_route(keyword : String) -> JsonLdKeywordRoute? {
         result: "index",
         args_vocab: None,
         args_document_relative: None,
-        handler: Some("Expander::set_index"),
+        handler: None,
       })
     "@context" =>
       Some(JsonLdKeywordRoute::{
@@ -276,7 +276,7 @@ fn jsonld_keyword_routes() -> Array[JsonLdKeywordRoute] {
       result: "value_object",
       args_vocab: None,
       args_document_relative: None,
-      handler: Some("Expander::set_language"),
+      handler: None,
     },
     JsonLdKeywordRoute::{
       keyword: "@direction",
@@ -285,7 +285,7 @@ fn jsonld_keyword_routes() -> Array[JsonLdKeywordRoute] {
       result: "value_object",
       args_vocab: None,
       args_document_relative: None,
-      handler: Some("Expander::set_direction"),
+      handler: None,
     },
     JsonLdKeywordRoute::{
       keyword: "@list",
@@ -294,7 +294,7 @@ fn jsonld_keyword_routes() -> Array[JsonLdKeywordRoute] {
       result: "list_object",
       args_vocab: None,
       args_document_relative: None,
-      handler: Some("Expander::expand_list"),
+      handler: None,
     },
     JsonLdKeywordRoute::{
       keyword: "@set",
@@ -303,7 +303,7 @@ fn jsonld_keyword_routes() -> Array[JsonLdKeywordRoute] {
       result: "array",
       args_vocab: None,
       args_document_relative: None,
-      handler: Some("Expander::expand_set"),
+      handler: None,
     },
     JsonLdKeywordRoute::{
       keyword: "@graph",
@@ -312,7 +312,7 @@ fn jsonld_keyword_routes() -> Array[JsonLdKeywordRoute] {
       result: "graph",
       args_vocab: None,
       args_document_relative: None,
-      handler: Some("Expander::expand_graph"),
+      handler: None,
     },
     JsonLdKeywordRoute::{
       keyword: "@reverse",
@@ -321,7 +321,7 @@ fn jsonld_keyword_routes() -> Array[JsonLdKeywordRoute] {
       result: "property",
       args_vocab: None,
       args_document_relative: None,
-      handler: Some("Expander::expand_reverse"),
+      handler: None,
     },
     JsonLdKeywordRoute::{
       keyword: "@nest",
@@ -330,7 +330,7 @@ fn jsonld_keyword_routes() -> Array[JsonLdKeywordRoute] {
       result: "property",
       args_vocab: None,
       args_document_relative: None,
-      handler: Some("Expander::expand_nest"),
+      handler: None,
     },
     JsonLdKeywordRoute::{
       keyword: "@included",
@@ -339,7 +339,7 @@ fn jsonld_keyword_routes() -> Array[JsonLdKeywordRoute] {
       result: "array",
       args_vocab: None,
       args_document_relative: None,
-      handler: Some("Expander::expand_included"),
+      handler: None,
     },
     JsonLdKeywordRoute::{
       keyword: "@index",
@@ -348,7 +348,7 @@ fn jsonld_keyword_routes() -> Array[JsonLdKeywordRoute] {
       result: "index",
       args_vocab: None,
       args_document_relative: None,
-      handler: Some("Expander::set_index"),
+      handler: None,
     },
     JsonLdKeywordRoute::{
       keyword: "@context",

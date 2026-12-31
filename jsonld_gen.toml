@@ -122,63 +122,54 @@ keyword      = "@language"
 condition    = "string"
 action       = "set_language"
 result       = "value_object"
-handler_hook = "Expander::set_language"
 
 [[keyword_dispatch]]
 keyword      = "@direction"
 condition    = "ltr_or_rtl"
 action       = "set_direction"
 result       = "value_object"
-handler_hook = "Expander::set_direction"
 
 [[keyword_dispatch]]
 keyword      = "@list"
 condition    = "array_or_object"
 action       = "expand_list"
 result       = "list_object"
-handler_hook = "Expander::expand_list"
 
 [[keyword_dispatch]]
 keyword      = "@set"
 condition    = "any"
 action       = "expand_set"
 result       = "array"
-handler_hook = "Expander::expand_set"
 
 [[keyword_dispatch]]
 keyword      = "@graph"
 condition    = "any"
 action       = "expand_graph"
 result       = "graph"
-handler_hook = "Expander::expand_graph"
 
 [[keyword_dispatch]]
 keyword      = "@reverse"
 condition    = "object"
 action       = "expand_reverse"
 result       = "property"
-handler_hook = "Expander::expand_reverse"
 
 [[keyword_dispatch]]
 keyword      = "@nest"
 condition    = "object"
 action       = "expand_nest"
 result       = "property"
-handler_hook = "Expander::expand_nest"
 
 [[keyword_dispatch]]
 keyword      = "@included"
 condition    = "object_or_array"
 action       = "expand_included"
 result       = "array"
-handler_hook = "Expander::expand_included"
 
 [[keyword_dispatch]]
 keyword      = "@index"
 condition    = "string"
 action       = "set_index"
 result       = "index"
-handler_hook = "Expander::set_index"
 
 [[keyword_dispatch]]
 keyword      = "@context"

@@ -1,15 +1,13 @@
 ///|
 /// J4 对账三件套（spec §5.1——骨架 vs 手写，非模型 vs 引擎）：
-///   件 1 接口一致 = interface_gate_test 既有门（表 handler ↔ mock 双向）。
+///   件 1 接口一致 = interface_gate_wbtest 既有门（表 handler ↔ mock 双向）。
 ///   件 2 步骤覆盖 = 本文件：steps 7 行 + keyword_dispatch 14 行 + iri_rules
 ///        7 行，逐行**行为探针**证明手写链兑现声明（缺行/多行/错向皆红）。
 ///   件 3 值级比对 = 同一探针的 expected 即精确展开形（值级，非仅行为）。
-/// **J4 对账产出（骨架 vs 手写分叉账）**：keyword_dispatch 的 9 行 handler_hook
-/// （set_language/set_direction/expand_list/expand_set/expand_graph/
-/// expand_reverse/expand_nest/expand_included/set_index）指向 **pending 桩**——
-/// 真落点 = expand_object 内联臂（J2 各批实装处）。表行 = 声明的语义归属；
-/// 本文件 fixture 逐行证明内联臂兑现声明的 action/args。桩本身由
-/// expand_standard_wbtest 的 Unsupported 常驻待办清单管辖。
+/// **J4 对账产出（骨架 vs 手写分叉账）**：keyword_dispatch 的 9 行
+/// （@language/@direction/@list/@set/@graph/@reverse/@nest/@included/@index）
+/// 由 expand_object 内联 helper 落地，表中不声明 handler_hook（handler=None）；
+/// 表行 = 声明的语义归属，本文件 fixture 逐行证明内联臂兑现 action/args。
 
 ///|
 /// J4 专用轻量 canonical：对象键排序 + 数组按 canonical 词形排序（够用即可；
@@ -215,28 +213,21 @@ test "J4: iri_rules coverage (7 rules in declared order)" {
 }
 
 ///|
-/// 骨架 vs 手写分叉账校验（J4 对账产出）：9 行 keyword hook 声明指向 pending 桩
-/// （真落点 = expand_object 内联臂）——分叉在册，桩由 Unsupported 常驻待办清单管辖
-test "J4: skeleton-vs-handwritten divergence ledger" {
-  let pending_hooks : Array[(String, String)] = [
-    ("@language", "Expander::set_language"),
-    ("@direction", "Expander::set_direction"),
-    ("@list", "Expander::expand_list"),
-    ("@set", "Expander::expand_set"),
-    ("@graph", "Expander::expand_graph"),
-    ("@reverse", "Expander::expand_reverse"),
-    ("@nest", "Expander::expand_nest"),
-    ("@included", "Expander::expand_included"),
-    ("@index", "Expander::set_index"),
+/// 行内关键字臂无 handler_hook（真落点 = expand_object helper）：9 行路由
+/// 断言 handler=None，防止重新挂回占位 trait 方法。
+test "J4: inline keyword arms carry no handler hook" {
+  let inline_keywords : Array[String] = [
+    "@language", "@direction", "@list", "@set", "@graph", "@reverse", "@nest", "@included",
+    "@index",
   ]
-  for pair in pending_hooks {
-    match jsonld_keyword_route(pair.0) {
+  for keyword in inline_keywords {
+    match jsonld_keyword_route(keyword) {
       Some(route) =>
         assert_true(
-          route.handler == Some(pair.1),
-          msg="J4 分叉账：\{pair.0} 声明落点漂移",
+          route.handler is None,
+          msg="J4 分叉账：\{keyword} 不应声明 handler_hook",
         )
-      None => fail("J4 分叉账：路由行缺失 \{pair.0}")
+      None => fail("J4 分叉账：路由行缺失 \{keyword}")
     }
   }
 }

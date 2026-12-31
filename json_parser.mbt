@@ -24,9 +24,10 @@ pub extend JsonValue with @moonbitlang/core/debug.Debug::{to_repr}
 pub extend JsonValue with Eq::{equal, not_equal}
 
 ///|
-/// JSON 解析接口：官方解析器包装
-/// 待办注记（J0）：数词形超 double 精确域时 core 留 `repr~`，本层暂弃——
-/// toRDF 数词形按值还是按原文，J3 对套件实证（DataRoundTripping 族 + useJCS 23 例）后再定。
+/// JSON 解析接口：官方解析器包装。
+/// 数模型边界：`JsonValue::Number` 承载 IEEE 754 有限 double；解析边界拒绝
+/// 非有限数（NaN/±Inf，如 `1e9999`），保证 `parse_json → render_json` 恒产
+/// 合法 JSON。超过 double 精确域的数词形/原始 repr 不保留（按 double 值处理）。
 pub fn parse_json(text : String) -> Result[JsonValue, JsonLdError] {
   let parsed = try @json.parse(text) catch {
     err => return Err(JsonLdError::Syntax("JSON parse error: \{err}"))

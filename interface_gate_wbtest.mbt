@@ -11,9 +11,7 @@ let table_handlers : Array[String] = [
   // [[steps]].handler_hook
   "expand_value", "expand_array", "postprocess_value", "node_to_quads",
   // [[keyword_dispatch]].handler_hook
-   "expand_iri", "set_language", "set_direction", "expand_list", "expand_set", "expand_graph",
-  "expand_reverse", "expand_nest", "expand_included", "set_index", "process_context",
-  "expand_term",
+   "expand_iri", "process_context", "expand_term",
   // [[iri_rules]].handler_hook
    "handle_keyword", "expand_compact", "concat_vocab", "resolve_base", "lookup_term",
 ]
@@ -81,87 +79,6 @@ impl Expander for MockHooks with fn expand_term(
 
 ///|
 impl Expander for MockHooks with fn postprocess_value(_self, _active, _value) {
-  mock_err()
-}
-
-///|
-impl Expander for MockHooks with fn set_language(_self, _active, _value) {
-  mock_err()
-}
-
-///|
-impl Expander for MockHooks with fn set_direction(_self, _active, _value) {
-  mock_err()
-}
-
-///|
-impl Expander for MockHooks with fn expand_list(
-  _self,
-  _active,
-  _value,
-  _active_property,
-  _options,
-) {
-  mock_err()
-}
-
-///|
-impl Expander for MockHooks with fn expand_set(
-  _self,
-  _active,
-  _value,
-  _active_property,
-  _options,
-) {
-  mock_err()
-}
-
-///|
-impl Expander for MockHooks with fn expand_graph(
-  _self,
-  _active,
-  _value,
-  _active_property,
-  _options,
-) {
-  mock_err()
-}
-
-///|
-impl Expander for MockHooks with fn expand_reverse(
-  _self,
-  _active,
-  _value,
-  _active_property,
-  _options,
-) {
-  mock_err()
-}
-
-///|
-impl Expander for MockHooks with fn expand_nest(
-  _self,
-  _active,
-  _value,
-  _active_property,
-  _options,
-) {
-  mock_err()
-}
-
-///|
-impl Expander for MockHooks with fn expand_included(
-  _self,
-  _active,
-  _value,
-  _active_property,
-  _options,
-) {
-  mock_err()
-}
-
-///|
-impl Expander for MockHooks with fn set_index(_self, _active, _value) {
   mock_err()
 }
 
@@ -310,7 +227,7 @@ test "interface gate smoke: mock surface is callable" {
     use_native_types: false,
     use_rdf_type: false,
   }
-  match Expander::set_language(mock, active, JsonValue::Null) {
+  match Expander::postprocess_value(mock, active, List([], index=None)) {
     Err(JsonLdError::Unsupported(_)) => ()
     _ => fail("expected Unsupported")
   }
