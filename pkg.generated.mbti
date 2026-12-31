@@ -258,8 +258,8 @@ pub(open) trait ContextProcessor {
 }
 
 pub(open) trait Expander {
-  fn expand_element(Self, ActiveContext, JsonValue, String?, JsonLdOptions) -> Result[ExpandedValue, JsonLdError]
-  fn expand_value(Self, ActiveContext, JsonValue, String?) -> Result[ExpandedValue, JsonLdError]
+  fn expand_element(Self, ActiveContext, JsonValue, String?, JsonLdOptions) -> Result[ExpandedValue?, JsonLdError]
+  fn expand_value(Self, ActiveContext, JsonValue, String?) -> Result[ExpandedValue?, JsonLdError]
   fn expand_array(Self, ActiveContext, Array[JsonValue], String?, JsonLdOptions) -> Result[ExpandedValue, JsonLdError]
   fn expand_term(Self, ActiveContext, String, JsonValue, String?, JsonLdOptions) -> Result[Array[ExpandedValue], JsonLdError]
   fn postprocess_value(Self, ActiveContext, ExpandedValue) -> Result[ExpandedValue, JsonLdError]

@@ -1001,7 +1001,8 @@ fn StandardExpander::expand_object(
                         _active_property,
                         options,
                       ) {
-                      Ok(ExpandedValue::Node(pattern_node)) => pattern_node
+                      Ok(Some(ExpandedValue::Node(pattern_node))) =>
+                        pattern_node
                       // Err 传播（t0054——嵌套校验错不吞）
                       Err(e) => return Err(e)
                       Ok(_) => frame_empty_pattern()
@@ -1109,7 +1110,8 @@ fn StandardExpander::expand_object(
                       StandardExpander::expand_element(
                         self, current, item, _active_property, options,
                       ) {
-                      Ok(one) => list_pattern_items.push(one)
+                      Ok(Some(one)) => list_pattern_items.push(one)
+                      Ok(None) => ()
                       Err(e) => return Err(e)
                     }
                   }
@@ -1132,7 +1134,7 @@ fn StandardExpander::expand_object(
                   _active_property,
                   options,
                 ) {
-                Ok(ExpandedValue::Node(pattern_node)) => pattern_node
+                Ok(Some(ExpandedValue::Node(pattern_node))) => pattern_node
                 // Err 传播（t0054——嵌套帧文法校验错不得被落空臂吞）
                 Err(e) => return Err(e)
                 Ok(_) => {
@@ -2135,22 +2137,16 @@ impl Expander for StandardExpander with fn expand_element(
   element : JsonValue,
   active_property : String?,
   options : JsonLdOptions,
-) -> Result[ExpandedValue, JsonLdError] {
+) -> Result[ExpandedValue?, JsonLdError] {
   match element {
     JsonValue::Object(_) =>
-      match
-        StandardExpander::expand_object(
-          self, active, element, active_property, options,
-        ) {
-        Ok(Some(other)) => Ok(other)
-        Ok(None) =>
-          Err(JsonLdError::Unsupported("empty node pending later cases"))
-        Err(e) => Err(e)
-      }
+      StandardExpander::expand_object(
+        self, active, element, active_property, options,
+      )
     JsonValue::Array(items) =>
       StandardExpander::expand_array(
         self, active, items, active_property, options,
-      )
+      ).map(fn(value) { Some(value) })
     _ => StandardExpander::expand_value(self, active, element, active_property)
   }
 }
@@ -2161,16 +2157,28 @@ impl Expander for StandardExpander with fn expand_value(
   _active : ActiveContext,
   value : JsonValue,
   _active_property : String?,
-) -> Result[ExpandedValue, JsonLdError] {
-  // 标量位（顶层/数组元素）：字符串保留；number 保形；其余挂后续例
+) -> Result[ExpandedValue?, JsonLdError] {
+  // 标量位（顶层/数组元素）：null 丢弃；字符串/数字/布尔保形
   match value {
-    JsonValue::String(s) => Ok(literal_of(s, None))
+    JsonValue::Null => Ok(None)
+    JsonValue::String(s) => Ok(Some(literal_of(s, None)))
     JsonValue::Number(nv) =>
-      Ok(literal_of("\{nv}", Some(JsonValue::Number(nv))))
-    _ =>
-      Err(
-        JsonLdError::Unsupported("scalar expansion pending later suite cases"),
+      Ok(Some(literal_of("\{nv}", Some(JsonValue::Number(nv)))))
+    JsonValue::Bool(flag) =>
+      Ok(
+        Some(
+          literal_of(
+            if flag {
+              "true"
+            } else {
+              "false"
+            },
+            Some(JsonValue::Bool(flag)),
+          ),
+        ),
       )
+    JsonValue::Array(_) | JsonValue::Object(_) =>
+      Err(JsonLdError::InvalidValue("expand_value expects a scalar"))
   }
 }
 
@@ -2189,7 +2197,8 @@ impl Expander for StandardExpander with fn expand_array(
       StandardExpander::expand_element(
         self, active, item, active_property, options,
       ) {
-      Ok(v) => out.push(v)
+      Ok(Some(v)) => out.push(v)
+      Ok(None) => ()
       Err(e) => return Err(e)
     }
   }
@@ -5368,7 +5377,8 @@ fn StandardExpander::frame_preserve_default(
     }
     JsonValue::Object(_) =>
       match StandardExpander::expand_element(self, active, raw, None, options) {
-        Ok(v) => Ok([v])
+        Ok(Some(v)) => Ok([v])
+        Ok(None) => Ok([])
         Err(e) => Err(e)
       }
   }

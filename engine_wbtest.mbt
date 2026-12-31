@@ -20,6 +20,47 @@ fn eng7_options() -> JsonLdOptions {
 }
 
 ///|
+test "e9: top-level scalars dropped and nested arrays flattened" {
+  let options = eng7_options()
+  for
+    text in [
+      "true", "false", "null", "42", "\"x\"", "[true]", "[null]", "[[1,2]]",
+    ] {
+    match expand_document(text, options) {
+      Ok(value) => assert_eq(render_json(value), "[]")
+      Err(_) => fail("expected empty expansion for top-level scalar")
+    }
+  }
+  match
+    expand_document(
+      "[[{\"@id\":\"http://example.org/a\",\"http://example.org/p\":\"v\"}]]", options,
+    ) {
+    Ok(value) =>
+      assert_true(render_json(value).contains("http://example.org/a"))
+    Err(_) => fail("nested top-level array should flatten")
+  }
+  // 非有限数在解析边界拒绝（不产非法 JSON 词形）
+  match
+    expand_document(
+      "{\"@id\":\"http://example.org/a\",\"http://example.org/p\":1e9999}", options,
+    ) {
+    Err(InvalidValue(_)) => ()
+    _ => fail("expected non-finite number rejection")
+  }
+  // 布尔标量展开保形（与属性位一致）
+  match
+    Expander::expand_value(
+      StandardExpander::{ },
+      initial_context(options),
+      JsonValue::Bool(true),
+      None,
+    ) {
+    Ok(Some(ExpandedValue::Value(lit))) => assert_eq(lit.value, "true")
+    _ => fail("expected bool literal from expand_value")
+  }
+}
+
+///|
 test "e7: expandContext faces (59/72/74)" {
   // 非对象外部 context（59 内层 None）→ 无 @context 成员同径（74）→ 初始兜底
   let o1 = { ..eng7_options(), expand_context: Some(String("junk")), }
@@ -123,12 +164,11 @@ test "jcs UTF-16 码元序判别罐 + 非有限数拒绝（RFC 8785）" {
     },
     "{\"😀\":2,\"דּ\":1}",
   )
-  // 非有限数拒绝（§3.2.2.3）：1e9999 探针实证 core json 饱和成
-  // Number(Infinity) 流经全链；JCS 序列化面拒绝（不产 "Infinity" 非法词形）
-  let value2 = match parse_json("{\"a\":1e9999}") {
-    Ok(v) => v
-    Err(_) => fail("parse failed")
-  }
+  // 非有限数拒绝（§3.2.2.3）：parse_json 在解析边界已拒绝溢出数；
+  // JCS 序列化面仍拒绝程序化直构的 Number(Infinity)（不产 "Infinity" 非法词形）
+  let overflow = parse_json("{\"a\":1e9999}")
+  assert_true(overflow is Err(InvalidValue(_)))
+  let value2 = JsonValue::Number(1.0 / 0.0)
   let verdict = jcs_serialize(value2) catch {
     NonFinite(msg) => "rejected: \{msg}"
   }

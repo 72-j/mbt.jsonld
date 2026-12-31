@@ -1072,20 +1072,19 @@ test "elem: invalid @type value propagates at top" {
 }
 
 ///|
-test "elem: bool scalar is unsupported" {
+test "elem: top-level bool scalar dropped" {
   match expand_document("true", neg_plain_options()) {
-    Err(Unsupported(_)) => ()
-    _ => fail("expected Unsupported for boolean scalar")
+    Ok(value) => assert_eq(render_json(value), "[]")
+    Err(_) => fail("expected Ok for top-level boolean scalar")
   }
 }
 
 ///|
-test "elem: nested array via element dispatch" {
-  // 顶层驱动卫兵：嵌套数组顶层 = Unsupported("nested array at top pending")
-  // （engine.mbt 驱动层卫兵，不经 expand_array）
+test "elem: nested top-level array flattened" {
+  // 顶层数组递归展平（REC 5.1.1）；标量成员在 active property = null 下丢弃
   match expand_document("[[\"a\"]]", neg_plain_options()) {
-    Err(Unsupported(_)) => ()
-    _ => fail("expected Unsupported (nested array at top)")
+    Ok(value) => assert_eq(render_json(value), "[]")
+    Err(_) => fail("expected Ok (nested array flattened)")
   }
 }
 
@@ -2533,17 +2532,16 @@ test "C9 nest2: nested object error propagates" {
 }
 
 ///|
-/// frame_preserve_default 值空对象（2160——expand_element 对 Ok(None) 的
-/// Unsupported 硬错面；内嵌 language-only 对象即达——{@value:null} 会被值
-/// pattern 预扫改道成空 pattern，@value 非串即触发，串值 language-only 不触发）
-test "C9 frame2: default language-only object empty node pending" {
+/// frame_preserve_default 值空对象（2160——expand_element 对 Ok(None) 现返回
+/// None；内嵌 language-only 对象即达——@default 值集为空，pattern 仍成立）
+test "C9 frame2: default language-only object expands empty" {
   match
     expand_document(
       "{\"@context\":{\"p\":{\"@reverse\":\"http://a/rev\"}},\"p\":{\"@default\":[{\"@language\":\"en\"}]}}",
       neg_frame_options(),
     ) {
-    Err(Unsupported(msg)) => assert_eq(msg, "empty node pending later cases")
-    _ => fail("expected Unsupported(empty node pending later cases)")
+    Ok(_) => ()
+    Err(_) => fail("expected Ok for language-only @default object")
   }
 }
 

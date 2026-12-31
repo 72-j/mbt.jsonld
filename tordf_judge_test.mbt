@@ -964,18 +964,18 @@ test "trdf5: colliding indexes propagation arms (285/293/309/320/331)" {
 
 ///|
 test "trdf5: canonical number forms (520/542/547/563)" {
-  // 0e20 强制 double：零值整形（542 前导零跳 + 520 零添）
+  // 大指数有限 double：零值整形（542 前导零跳 + 520 零添）
   match
     @jsonld.to_rdf_document(
-      "{\"@context\":{\"v\":{\"@id\":\"http://a/v\",\"@type\":\"http://www.w3.org/2001/XMLSchema#double\"}},\"v\":1e10000}",
+      "{\"@context\":{\"v\":{\"@id\":\"http://a/v\",\"@type\":\"http://www.w3.org/2001/XMLSchema#double\"}},\"v\":1e100}",
       trdf5_options(),
     ) {
     Ok(quads) => {
       let text = render_nq(quads)
-      // 超域词形 repr 原样存活（core 归一逃逸）——指数位零添臂（520）
+      // 有限大指数——指数位零添臂（520）
       assert_true(text.contains("XMLSchema#double"))
     }
-    Err(_) => fail("expected 1e10000 double to canonicalize")
+    Err(_) => fail("expected 1e100 double to canonicalize")
   }
   // 负整数（547 符号臂）
   match

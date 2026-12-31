@@ -10,15 +10,15 @@ pub(open) trait Expander {
     element : JsonValue,
     active_property : String?,
     options : JsonLdOptions,
-  ) -> Result[ExpandedValue, JsonLdError]
+  ) -> Result[ExpandedValue?, JsonLdError]
 
-  /// 展开一个 value（@value 处理）
+  /// 展开一个 value（@value 处理）；None = 标量展开为空（null）
   fn expand_value(
     Self,
     active : ActiveContext,
     value : JsonValue,
     active_property : String?,
-  ) -> Result[ExpandedValue, JsonLdError]
+  ) -> Result[ExpandedValue?, JsonLdError]
 
   /// 展开数组：逐元素处理（滤 null），步骤图无环——元素循环在钩子内
   fn expand_array(

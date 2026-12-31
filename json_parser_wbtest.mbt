@@ -47,3 +47,12 @@ test "empty containers" {
   assert_true(parse_json("[]") is Ok(Array([])))
   assert_true(parse_json("{}") is Ok(Object([])))
 }
+
+///|
+test "non-finite numbers rejected at parse boundary" {
+  assert_true(parse_json("1e9999") is Err(InvalidValue(_)))
+  assert_true(parse_json("{\"a\":[1,1e9999]}") is Err(InvalidValue(_)))
+  assert_true(parse_json("-1e9999") is Err(InvalidValue(_)))
+  // 有限数照常解析
+  assert_true(parse_json("1.5e300") is Ok(Number(_)))
+}

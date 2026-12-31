@@ -86,39 +86,8 @@ fn expand_top_values(
         _ => return Err(JsonLdError::InvalidValue("shape mismatch: array"))
       }
       for item in items {
-        let step = match JsonLdStep::dispatch(ExpansionEntry, shape_of(item)) {
-          Some(step) => step
-          None => continue
-        }
-        let expanded = match step {
-          ExpansionExpandObject =>
-            StandardExpander::expand_object(
-              expander,
-              active,
-              item,
-              None,
-              options,
-            )
-          ExpansionExpandValue =>
-            StandardExpander::expand_value(expander, active, item, None).map(fn(
-              v,
-            ) {
-              Some(v)
-            })
-          ExpansionExpandArray =>
-            return Err(JsonLdError::Unsupported("nested array at top pending"))
-          _ => continue
-        }
-        match expanded {
-          Ok(Some(value)) =>
-            // 数组成员位非根（te004 oracle）——仅@graph 包裹保留
-            push_top_value(
-              out,
-              value,
-              frame_expansion=options.frame_expansion,
-              root=false,
-            )
-          Ok(None) => ()
+        match expand_top_array_item(expander, active, item, options, out) {
+          Ok(_) => ()
           Err(e) => return Err(e)
         }
       }
@@ -146,13 +115,72 @@ fn expand_top_values(
         None,
       )
       match expanded {
-        Ok(value) =>
+        Ok(Some(value)) =>
           push_top_value(out, value, frame_expansion=options.frame_expansion)
+        Ok(None) => ()
         Err(e) => return Err(e)
       }
     }
   }
   Ok(out)
+}
+
+///|
+/// 顶层数组单项展开（REC 5.1.1：数组递归展平；成员位 root=false 保
+/// @graph 包裹语义——te004）。嵌套数组走同一入口递归；标量在
+/// active property = null 下展开为空（丢弃，不报错）。
+fn expand_top_array_item(
+  expander : StandardExpander,
+  active : ActiveContext,
+  item : JsonValue,
+  options : JsonLdOptions,
+  out : Array[ExpandedValue],
+) -> Result[Unit, JsonLdError] {
+  let step = match JsonLdStep::dispatch(ExpansionEntry, shape_of(item)) {
+    Some(step) => step
+    None => return Ok(())
+  }
+  match step {
+    ExpansionExpandObject =>
+      match
+        StandardExpander::expand_object(expander, active, item, None, options) {
+        Ok(Some(value)) =>
+          // 数组成员位非根（te004 oracle）——仅@graph 包裹保留
+          push_top_value(
+            out,
+            value,
+            frame_expansion=options.frame_expansion,
+            root=false,
+          )
+        Ok(None) => ()
+        Err(e) => return Err(e)
+      }
+    ExpansionExpandValue =>
+      match StandardExpander::expand_value(expander, active, item, None) {
+        Ok(Some(value)) =>
+          push_top_value(
+            out,
+            value,
+            frame_expansion=options.frame_expansion,
+            root=false,
+          )
+        Ok(None) => ()
+        Err(e) => return Err(e)
+      }
+    ExpansionExpandArray =>
+      match item {
+        JsonValue::Array(items) =>
+          for sub in items {
+            match expand_top_array_item(expander, active, sub, options, out) {
+              Ok(_) => ()
+              Err(e) => return Err(e)
+            }
+          }
+        _ => ()
+      }
+    _ => ()
+  }
+  Ok(())
 }
 
 ///|

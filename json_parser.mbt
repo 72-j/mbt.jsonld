@@ -33,7 +33,55 @@ pub fn parse_json(text : String) -> Result[JsonValue, JsonLdError] {
   } noraise {
     v => v
   }
-  Ok(json_to_value(parsed))
+  let value = json_to_value(parsed)
+  // 非有限数门（RFC 8259 / RFC 8785）：core JSON 对数溢出饱和成
+  // Infinity（如 1e9999）；JsonValue::Number 只承载 IEEE 754 有限值，
+  // 拒绝发生在此解析边界，保证 parse_json → render_json 恒产合法 JSON。
+  match non_finite_message(value) {
+    Some(msg) =>
+      Err(
+        JsonLdError::InvalidValue(
+          "non-finite number (\{msg}) is not representable in JSON",
+        ),
+      )
+    None => Ok(value)
+  }
+}
+
+///|
+/// 递归检查非有限数（NaN / ±Infinity）；命中返回词面，否则 None。
+fn non_finite_message(value : JsonValue) -> String? {
+  match value {
+    JsonValue::Number(n) =>
+      if n != n {
+        Some("NaN")
+      } else if n == 1.0 / 0.0 {
+        Some("Infinity")
+      } else if n == -1.0 / 0.0 {
+        Some("-Infinity")
+      } else {
+        None
+      }
+    JsonValue::Array(items) => {
+      for item in items {
+        match non_finite_message(item) {
+          Some(msg) => return Some(msg)
+          None => ()
+        }
+      }
+      None
+    }
+    JsonValue::Object(pairs) => {
+      for pair in pairs {
+        match non_finite_message(pair.1) {
+          Some(msg) => return Some(msg)
+          None => ()
+        }
+      }
+      None
+    }
+    _ => None
+  }
 }
 
 ///|
