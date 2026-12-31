@@ -495,7 +495,7 @@ impl IriExpander for StandardExpander with fn concat_vocab(
 }
 
 ///|
-/// base 相对解析（②批）：简单拼接（RFC3986 完整解析挂后续）
+/// base 相对解析：RFC 3986 5.2 相对引用解析（resolve_base_value，含点段消除等）
 impl IriExpander for StandardExpander with fn resolve_base(
   _self,
   active : ActiveContext,
@@ -505,8 +505,8 @@ impl IriExpander for StandardExpander with fn resolve_base(
 }
 
 ///|
-/// term 查表（②批）：s ∈ active.terms → 定义 IRI；未命中 = 非错误拒绝
-/// （落链语义由 expand_iri 负责）
+/// term 查表（②批）：s ∈ active.terms → 定义 IRI；未命中 = InvalidValue
+/// （term 已由条件 term_defined 门控；落链语义由 expand_iri 负责——产品路径内联）
 impl IriExpander for StandardExpander with fn lookup_term(
   _self,
   active : ActiveContext,
@@ -518,6 +518,6 @@ impl IriExpander for StandardExpander with fn lookup_term(
         Some(iri) => Ok(iri)
         None => Err(JsonLdError::InvalidValue("term definition without IRI"))
       }
-    None => Err(JsonLdError::Unsupported("term not in constructed context"))
+    None => Err(JsonLdError::InvalidValue("term not defined"))
   }
 }
