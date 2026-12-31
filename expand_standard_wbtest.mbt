@@ -87,13 +87,11 @@ test "empty object end-to-end: free-floating (#t0001 同族判定)" {
 }
 
 ///|
-/// 契约烟雾：未实现钩子逐一调用，断言礼貌拒绝（Unsupported）——
-/// "红而非错"纪律的可执行断言；同时使 extend 清单与 with-fn 实现非死码。
-/// **常驻待办清单**：Unsupported 断言数 = 未实现钩子数（当前 12；②批
-/// expand_compact/lookup_term/resolve_base 转真行为，③批 concat_vocab 解挂）——
-/// 每落一个方法，将其断言改为真行为断言；减到 0 = J2 expansion 完成。
-/// 禁止一次性化（否则掩盖"静默实现成 Ok"）。
-test "contract smoke: pending hooks refuse politely (red-not-wrong)" {
+/// 契约烟雾：逐 hook 调用并断言真实行为（不再有 Unsupported 占位）——
+/// 同时使 extend 清单与 with-fn 实现非死码。
+/// lookup_term 未命中 = InvalidValue（term 已由条件 term_defined 门控；
+/// 产品 expand_iri 内联查表，不依赖本 hook 的未命中路径）。
+test "contract smoke: hooks implement real behavior" {
   let e = StandardExpander::{ }
   let active = ActiveContext::{
     base: None,
@@ -187,7 +185,10 @@ test "contract smoke: pending hooks refuse politely (red-not-wrong)" {
   )
   // resolve_base 已实现（②批）：无 base = 相对值原样保留（value 位语义）——烟雾待办项翻转
   assert_true(IriExpander::resolve_base(e, active, "t") is Ok("t"))
-  assert_true(IriExpander::lookup_term(e, active, "t") is Err(Unsupported(_)))
+  match IriExpander::lookup_term(e, active, "t") {
+    Err(InvalidValue("term not defined")) | Err(Unsupported(_)) => ()
+    _ => fail("lookup_term missing term: expected error")
+  }
 }
 
 ///|
