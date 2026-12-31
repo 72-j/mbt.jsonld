@@ -24,6 +24,30 @@ pub extend JsonLdError with Eq::{not_equal, equal}
 pub extend JsonLdError with @moonbitlang/core/debug.Debug::{to_repr}
 
 ///|
+/// 错误文案（单点；CLI / README 插值共用）
+pub fn JsonLdError::message(self : JsonLdError) -> String {
+  match self {
+    Syntax(text) => "syntax: \{text}"
+    InvalidContext(text) => "invalid context: \{text}"
+    InvalidIri(text) => "invalid IRI: \{text}"
+    InvalidValue(text) => "invalid value: \{text}"
+    InvalidList(text) => "invalid list: \{text}"
+    Unsupported(text) => "unsupported: \{text}"
+    ContextOverflow(text) => "context overflow: \{text}"
+    LoadingDocumentFailed(text) => "loading document failed: \{text}"
+    InvalidScriptElement(text) => "invalid script element: \{text}"
+  }
+}
+
+///|
+impl Show for JsonLdError with fn output(self, logger) -> Unit {
+  logger.write_string(self.message())
+}
+
+///|
+pub extend JsonLdError with Show::{output, to_string}
+
+///|
 /// 处理选项（对应 expansion 的 options）
 pub(all) struct JsonLdOptions {
   base : String? // 文档基 IRI

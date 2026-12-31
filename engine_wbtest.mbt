@@ -61,6 +61,16 @@ test "e9: top-level scalars dropped and nested arrays flattened" {
 }
 
 ///|
+test "e9b: error message and Show interpolation" {
+  let err = InvalidValue("bad value")
+  assert_eq(err.message(), "invalid value: bad value")
+  assert_eq("\{err}", "invalid value: bad value")
+  let jcs : JcsError = NonFinite("Infinity")
+  assert_eq(jcs.message(), "non-finite number: Infinity")
+  assert_eq("\{jcs}", "non-finite number: Infinity")
+}
+
+///|
 test "e7: expandContext faces (59/72/74)" {
   // 非对象外部 context（59 内层 None）→ 无 @context 成员同径（74）→ 初始兜底
   let o1 = { ..eng7_options(), expand_context: Some(String("junk")), }

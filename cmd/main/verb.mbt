@@ -78,7 +78,10 @@ async fn run_to_rdf(invocation : CliInvocation) -> Unit {
       for quad in quads {
         println(quad_line(quad))
       }
-    Err(error) => eprintln("jsonld to-rdf 失败：\{error_text(error)}")
+    Err(error) => {
+      eprintln("jsonld to-rdf 失败：\{error_text(error)}")
+      @env.exit(1)
+    }
   }
 }
 
@@ -105,7 +108,10 @@ async fn run_canonicalize(invocation : CliInvocation) -> Unit {
   }
   match @jsonld.rdfc10_canonicalize_with_hash(dataset, algorithm) {
     Ok((canonical, _hashes)) => println(canonical.trim_end())
-    Err(error) => eprintln("jsonld canonicalize 失败：\{error_text(error)}")
+    Err(error) => {
+      eprintln("jsonld canonicalize 失败：\{error_text(error)}")
+      @env.exit(1)
+    }
   }
 }
 
@@ -118,13 +124,20 @@ async fn run_json_canonical(invocation : CliInvocation) -> Unit {
   match @jsonld.parse_json(text) {
     // JCS（RFC 8785）直出——评审役 R-1 处置（2026-10-09）：原经
     // json_canonical（比对归一器，长度序）误称 JCS，改接 jcs_serialize 真品
-    Ok(value) =>
-      println(
-        @jsonld.jcs_serialize(value) catch {
-          NonFinite(msg) => "JCS reject: \{msg}"
-        },
-      )
-    Err(error) =>
+    Ok(value) => {
+      let serialized = try @jsonld.jcs_serialize(value) catch {
+        err => {
+          eprintln("jsonld json-canonical 失败：\{err.message()}")
+          return @env.exit(1)
+        }
+      } noraise {
+        serialized => serialized
+      }
+      println(serialized)
+    }
+    Err(error) => {
       eprintln("jsonld json-canonical 失败：\{error_text(error)}")
+      @env.exit(1)
+    }
   }
 }

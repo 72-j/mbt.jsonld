@@ -1,6 +1,6 @@
 // ===== jsonld 命令行薄壳（共享核心）=====
-// 错误契约：文案一律 eprintln（stderr；stdout 保净供管道），退出码恒 0
-// （工具链无 exit API——moonttl / skelgen cmd 同款先例）。
+// 错误契约：文案一律 eprintln（stderr；stdout 保净供管道），
+// 错误路径以 @env.exit(1) 终止（非零退出码；工具链提供 core/env.exit）。
 
 ///|
 async fn dispatch(invocation : CliInvocation) -> Unit {
@@ -16,6 +16,7 @@ async fn dispatch(invocation : CliInvocation) -> Unit {
     unknown => {
       eprintln("jsonld：未知命令 \{unknown}")
       print_usage(true)
+      @env.exit(1)
     }
   }
 }
@@ -56,19 +57,9 @@ async fn read_text(path : String) -> String? {
 }
 
 ///|
-/// 错误文案：变体名即错误类别（JsonLdError 无 Show，九臂直出）。
+/// 错误文案（库侧 JsonLdError::message 单点；CLI 不重复九臂 match）。
 fn error_text(error : @jsonld.JsonLdError) -> String {
-  match error {
-    Syntax(text) => "syntax: \{text}"
-    InvalidContext(text) => "invalid context: \{text}"
-    InvalidIri(text) => "invalid IRI: \{text}"
-    InvalidValue(text) => "invalid value: \{text}"
-    InvalidList(text) => "invalid list: \{text}"
-    Unsupported(text) => "unsupported: \{text}"
-    ContextOverflow(text) => "context overflow: \{text}"
-    LoadingDocumentFailed(text) => "loading document failed: \{text}"
-    InvalidScriptElement(text) => "invalid script element: \{text}"
-  }
+  error.message()
 }
 
 ///|
@@ -80,14 +71,14 @@ async fn load_positional(
 ) -> String? {
   if index >= invocation.positionals.length() {
     eprintln("jsonld \{invocation.verb}：缺少 <\{label}> 输入")
-    return None
+    return @env.exit(1)
   }
   let path = invocation.positionals[index]
   match read_text(path) {
     Some(text) => Some(text)
     None => {
       eprintln("jsonld \{invocation.verb}：无法读取 \{path}")
-      None
+      @env.exit(1)
     }
   }
 }
@@ -100,7 +91,10 @@ fn print_json(
 ) -> Unit {
   match result {
     Ok(value) => println(@jsonld.render_json(value))
-    Err(error) => eprintln("jsonld \{label} 失败：\{error_text(error)}")
+    Err(error) => {
+      eprintln("jsonld \{label} 失败：\{error_text(error)}")
+      @env.exit(1)
+    }
   }
 }
 

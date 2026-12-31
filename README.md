@@ -14,9 +14,12 @@ RDFC-1.0 数据集规范化、JCS（RFC 8785）规范化 JSON 序列化，以及
 - JCS（RFC 8785）：`jcs_serialize` 按 JSON 键 UTF-16 码元序（§3.2.3）、
   RFC 8785 §3.2.2.2 转义规则与 ECMAScript 数值格式输出规范化 JSON；
   非有限数（NaN/±Inf）拒绝（`JcsError::NonFinite`）。
-- 自带 JSON 解析器：`parse_json` / `JsonValue` AST；库本身仅依赖 MoonBit
-  标准库（`moonbitlang/async` 只用于测试与命令行工具）。
-- 强类型错误面：`JsonLdError` 九变体，可按变体 match 处理。
+- JSON 解析入口：`parse_json` / `JsonValue` AST（包装 MoonBit 标准库
+  `core/json`）；解析边界拒绝非有限数（NaN/±Inf，如 `1e9999`）。库本体仅依赖
+  MoonBit 标准库；`moon.mod` 另声明测试/CLI 用的 `moonbitlang/async` 与
+  `quickcheck`（MoonBit 模块级依赖，消费者也会解析）。
+- 强类型错误面：`JsonLdError` 九变体 + `JcsError`，实现 `Show`/`message()`
+  便于直接插值与按变体 match。
 
 ## 安装
 
@@ -109,7 +112,12 @@ match @jsonld.rdfc10_canonicalize_with_hash(nq, @jsonld.C14nHashAlgorithm::Sha38
 
 ```moonbit
 match @jsonld.parse_json("{\"b\": 1.0, \"a\": 2}") {
-  Ok(parsed) => println(@jsonld.jcs_serialize(parsed))
+  Ok(parsed) => {
+    let text = @jsonld.jcs_serialize(parsed) catch {
+      err => "JCS reject: \{err}"
+    }
+    println(text)
+  }
   Err(err) => println("parse failed: \{err}")
 }
 ```
@@ -128,7 +136,7 @@ let loader = url => fetch_document(url)
 
 | 入口 | 作用 |
 |---|---|
-| `parse_json` | 自带 JSON 解析（`JsonValue` AST） |
+| `parse_json` | JSON 解析（`JsonValue` AST，包装 `core/json`） |
 | `expand_document` | 展开：IRI 全解析 + 词表归一 |
 | `compact_document` | 压缩（文档 + 上下文 + 选项） |
 | `flatten_document` | 展平（上下文可选参） |
@@ -146,7 +154,8 @@ let loader = url => fetch_document(url)
 
 `JsonLdError` 九变体：`Syntax` / `InvalidContext` / `InvalidIri` /
 `InvalidValue` / `InvalidList` / `Unsupported` / `ContextOverflow` /
-`LoadingDocumentFailed` / `InvalidScriptElement`。
+`LoadingDocumentFailed` / `InvalidScriptElement`。`JcsError::NonFinite`
+覆盖 JCS 序列化面拒绝；两类错误均实现 `Show` 与 `message()`。
 
 ## 设计边界
 
@@ -168,7 +177,8 @@ moon run cmd/main -- <command> [options] <inputs>
 
 八个命令：`expand` / `compact` / `flatten` / `frame` / `to-rdf` / `from-rdf` /
 `canonicalize` / `json-canonical`；选项 `--base <iri>`、`--mode <1.0|1.1>`、
-`--hash <sha256|sha384>`。错误信息输出到 stderr，数据输出到 stdout。
+`--hash <sha256|sha384>`。错误信息输出到 stderr（进程以非零退出码结束），
+数据输出到 stdout。
 
 ```bash
 # 例：展开并直出 N-Quads

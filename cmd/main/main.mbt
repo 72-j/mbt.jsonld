@@ -50,34 +50,34 @@ fn parse_invocation(argv : ArrayView[String]) -> CliInvocation? {
     if arg == "--base" {
       if index + 1 >= length {
         eprintln("jsonld：--base 缺值")
-        return None
+        return @env.exit(1)
       }
       invocation.base = Some(argv[index + 1])
       index = index + 2
     } else if arg == "--mode" {
       if index + 1 >= length {
         eprintln("jsonld：--mode 缺值")
-        return None
+        return @env.exit(1)
       }
       let mode = argv[index + 1]
       if mode == "1.0" {
         invocation.mode_1_0 = true
       } else if mode != "1.1" {
         eprintln("jsonld：--mode 只认 1.0 / 1.1，得到 \{mode}")
-        return None
+        return @env.exit(1)
       }
       index = index + 2
     } else if arg == "--hash" {
       if index + 1 >= length {
         eprintln("jsonld：--hash 缺值")
-        return None
+        return @env.exit(1)
       }
       let hash = argv[index + 1]
       if hash == "sha384" {
         invocation.hash_sha384 = true
       } else if hash != "sha256" {
         eprintln("jsonld：--hash 只认 sha256 / sha384，得到 \{hash}")
-        return None
+        return @env.exit(1)
       }
       index = index + 2
     } else if arg == "-h" || arg == "--help" {
@@ -86,7 +86,7 @@ fn parse_invocation(argv : ArrayView[String]) -> CliInvocation? {
     } else if arg.has_prefix("--") {
       eprintln("jsonld：未知选项 \{arg}")
       print_usage(true)
-      return None
+      return @env.exit(1)
     } else {
       invocation.positionals.push(arg)
       index = index + 1

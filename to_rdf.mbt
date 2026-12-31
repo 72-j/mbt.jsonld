@@ -881,6 +881,22 @@ pub(all) suberror JcsError {
 }
 
 ///|
+/// JCS 错误文案
+pub fn JcsError::message(self : JcsError) -> String {
+  match self {
+    NonFinite(msg) => "non-finite number: \{msg}"
+  }
+}
+
+///|
+impl Show for JcsError with fn output(self, logger) -> Unit {
+  logger.write_string(self.message())
+}
+
+///|
+pub extend JcsError with Show::{output, to_string}
+
+///|
 /// JCS 规范序列化（RFC 8785；J3.3——#tjs01~23 oracle）：数值词形 =
 /// ECMAScript Number::toString——MoonBit Double 显示即该形（探针实证：
 /// "1e+30"/"0.002"/"1e-7"/负零 → "0"）。非有限数（NaN/±Inf）不可表示
