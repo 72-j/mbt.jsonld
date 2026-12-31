@@ -1,3 +1,20 @@
+## 未发布
+
+### 修正
+
+- **顶层标量/嵌套数组边界**：`expand_element` / `expand_value` 返回 `Option`
+  （null/丢弃语义显式化，Breaking）；顶层嵌套数组递归展平，顶层布尔/null/标量
+  不再返回 `Unsupported`（REC 5.1.1 无 active property 标量丢弃）。
+- **非有限数门**：`parse_json` 解析边界拒绝 NaN/±Inf（如 `1e9999`），
+  保证 `parse_json → render_json` 恒产合法 JSON；`jcs_serialize` 仍拒绝程序化
+  直构的 `Number(Infinity)`。
+- **错误面**：`JsonLdError` / `JcsError` 增加 `message()` 与 `Show` 实现，
+  README 错误插值示例可编译。
+- **CLI**：错误路径改用 `@env.exit(1)`（非零退出码），错误与 JCS 拒绝走 stderr，
+  stdout 保净。
+- **文档/CI**：README 测试计数与 `suite-review.txt` 对齐（1444 = plain 1443 +
+  deferred 1）；`spec.md` §1 范围更新为现行交付面；CI 恢复 `moon fmt --check` 门。
+
 ## 0.1.6（2026-12-25）
 
 - **CI 减负**：static 作业并入 ubuntu 腿省一条整机 + wasm 档收 ubuntu 单证

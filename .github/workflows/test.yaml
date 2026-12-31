@@ -2,16 +2,15 @@
 #
 # 单矩阵作业（3 OS；2026-12-05 减负役——static 作业并入 ubuntu 腿省一条
 # 整机，wasm 档收 ubuntu 单证）：
-#   · ubuntu 腿（兼静态门，只跑一次）：`check --deny-warn` + .mbti 漂移门
-#     + 套件自报行复核面 + 示例冒烟 + wasm 档（wasm=moonrun 执行、OS 无关
-#     语义，单 OS 足证）+ native 档。
+#   · ubuntu 腿（兼静态门，只跑一次）：`fmt --check` + `check --deny-warn`
+#     + .mbti 漂移门 + 套件自报行复核面 + 示例冒烟 + wasm 档（wasm=moonrun
+#     执行、OS 无关语义，单 OS 足证）+ native 档。
 #   · macos/windows 腿：native 档（路径分隔符 / 链接器 / 运行时平台面）。
 #   · wasm 绿 ≠ native 绿，故 ubuntu 双档；本仓 preferred_target = native。
 #   · 工具链安装集中到 `.github/actions/setup-moon`；本文件只留门与判据。
 #   · 门纪律：每门一步、不串命令、禁 `continue-on-error` / `|| true`。
-#   · 无 fmt 门：现行工具链下 HEAD 存在历史格式漂移件，且 `gen.mbt` 为生成物
-#     （受主仓 `rdf/jsonld_gen` 黄金门逐字节约束，不宜手改）；格式纪律由主仓
-#     workflow 面统一承担。
+#   · fmt 门（2026-12 恢复）：HEAD 已全量格式化且 `moon fmt --check` 通过；
+#     `gen.mbt` 亦在格式正典内（再生须保持同格式）。
 name: Test
 
 # 触发面收紧（2026-12-05 CI 修役）：push 限 branches——tag 推送不匹配
@@ -50,6 +49,10 @@ jobs:
 
       - name: Setup Moon
         uses: ./.github/actions/setup-moon
+
+      - name: 静态门 · fmt --check
+        if: matrix.os == 'ubuntu-latest'
+        run: moon fmt --check
 
       - name: 静态门 · check --deny-warn
         if: matrix.os == 'ubuntu-latest'

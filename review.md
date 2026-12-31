@@ -8,7 +8,7 @@
 ## 1.1 复核表指引（套件面）
 
 - **被复核面**：JSON-LD 官方套件面——`expand / toRdf / flatten / compact / frame /
-  fromRdf / html / canon` 八个 manifest 驱动 harness（1437 条目 + compact 1 例留册）。
+  fromRdf / html / canon` 八个 manifest 驱动 harness（1444 条目；compact 247 = 246 plain + 1 例留册）。
 - **自报行来源**：`moon test` 的
   `[<面>] entries=N plain=N deferred=N` 行（8 个 harness 的 `println` 自报，
   **与 pin 断言同处**——改自报格式或数字即 `moon test` 红）。
@@ -49,11 +49,11 @@
 
 | # | 缺口 | 类别 | 理由 | 重评估条件 | 台账落点 |
 |---|---|---|---|---|---|
-| 1 | `compact #t0038` "Index map round-tripping"（JSON-LD 1.0 复杂往返例，Drupal 案）未入 plain（compact 面 = 246 条 / plain 245 / deferred 1） | `[设计]` | **版次越界排除**（非缺口、非分叉）：specVersion = json-ld-1.0——其 expected（`title:/value`）是 **1.0 压缩算法遗留形态**，已被 JSON-LD 1.0 勘误改判；1.1 API §6.2 IRI Compaction 要求候选 term 具 **true prefix flag**（map 形缺省 false），故 1.1 处理器（含 1.0 processingMode）**如实产全 IRI 形态**（权威 oracle = #tp001，与 #t0038 同以 processingMode 1.0 运行）。参考实现 jsonld.js 对 specVersion=1.0 的 compact 例**整体跳过**（`tests/test.js` skip 表）。实测：放开 1.0 前缀资格 → #tp001 转红。证据三件见 `spec.md` §8.91.1 | 若另立 1.0 引擎一致性口径时（1.1 口径下不重估） | `spec.md` §8.91.1（新裁定）+ 同形异判表「版次越界族」；`todo.md` 役63 |
+| 1 | `compact #t0038` "Index map round-tripping"（JSON-LD 1.0 复杂往返例，Drupal 案）未入 plain（compact 面 = 247 条 / plain 246 / deferred 1） | `[设计]` | **版次越界排除**（非缺口、非分叉）：specVersion = json-ld-1.0——其 expected（`title:/value`）是 **1.0 压缩算法遗留形态**，已被 JSON-LD 1.0 勘误改判；1.1 API §6.2 IRI Compaction 要求候选 term 具 **true prefix flag**（map 形缺省 false），故 1.1 处理器（含 1.0 processingMode）**如实产全 IRI 形态**（权威 oracle = #tp001，与 #t0038 同以 processingMode 1.0 运行）。参考实现 jsonld.js 对 specVersion=1.0 的 compact 例**整体跳过**（`tests/test.js` skip 表）。实测：放开 1.0 前缀资格 → #tp001 转红。证据三件见 `spec.md` §8.91.1 | 若另立 1.0 引擎一致性口径时（1.1 口径下不重估） | `spec.md` §8.91.1（新裁定）+ 同形异判表「版次越界族」；本地卷 `todo.md` 役63（不入本仓） |
 
-**其余七面零缺口**（expand 385/385、toRdf 467/467、flatten 58/58、frame 92/92、
+**其余七面零缺口**（expand 389/389、toRdf 468/468、flatten 58/58、frame 92/92、
 fromRdf 54/54、html 50/50、canon 86/86——全 plain、零 deferred；由各 harness 的 pin
-断言自证，见复核表）。
+断言自证，见复核表；套件快照 fd4f7eb，2026-12-05 推进后读数，与 suite-review.txt 同源）。
 
 ## 1.3 特性面余量（非套件面；2026-10-06 立案）
 
@@ -79,9 +79,9 @@ fromRdf 54/54、html 50/50、canon 86/86——全 plain、零 deferred；由各 
 
 ### 面1 账实相符面 —— 绿（finding 1 顺手修已落）
 
-- 五账互指逐项核：suite **1438 = plain 1437 + deferred 1**（suite-review 自报行
-  ↔ CHANGELOG ↔ consistency-baseline ↔ todo 状态表 ↔ 本卷 §1.2）✓；
-  **852 = expand 385 + toRdf 467** ✓；六面 58/245+1/92/54/50/86 ✓；
+- 五账互指逐项核（套件推进后读数回填）：suite **1444 = plain 1443 + deferred 1**
+  （suite-review 自报行 ↔ CHANGELOG ↔ consistency-baseline ↔ todo 状态表 ↔ 本卷 §1.2）✓；
+  **857 = expand 389 + toRdf 468** ✓；六面 58/246+1/92/54/50/86 ✓；
   覆盖率 **235** 四处同笔（coverage-baseline 头 / spec §9.4 / 本卷 §1.1 /
   consistency-baseline 注记）✓；perf 判据带与批7 读数同笔 ✓。
 - **finding 1（顺手修）**：`perf-baseline.txt` 头部状态行滞留「只测不优/优化前
@@ -154,3 +154,15 @@ fromRdf 54/54、html 50/50、canon 86/86——全 plain、零 deferred；由各 
   锁版实为 3068 件（三套件）。
 - 终判：**八道全绿**；R-1 落码后 suite 535 + deny-warn + .mbti +1（预期）
   + CLI JCS 序实证 ✓——发布门面就绪。
+
+## 1.6 修正役补记（2026-12）
+
+- 账实同步：README 计数表、本卷 §1.1/§1.2 与 `suite-review.txt` 对齐为
+  **1444 条目（plain 1443 + deferred 1）**；`spec.md` §1 范围表更新为现行交付面。
+- 正确性：顶层标量/嵌套数组展开去除 `Unsupported`；`parse_json` 解析边界拒绝非有限数
+  （保证 `render_json` 恒产合法 JSON）。
+- 错误面：`JsonLdError` / `JcsError` 增加 `message()` 与 `Show`；`Expander::expand_element` /
+  `expand_value` 返回 `Option`（null/丢弃语义显式化，**Breaking**）。
+- CLI：错误路径 `@env.exit(1)`（非零退出码），错误/JCS 拒绝走 stderr。
+- 本卷 §1.4/§1.5 的 2026-10-09 评审结论与 finding 保留原文；§1.4 首段计数已回填为
+  当前套件读数，当前状态以 §1.1/§1.2 与 §1.6 为准。

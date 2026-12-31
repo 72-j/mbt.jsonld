@@ -193,19 +193,19 @@ moon run cmd/main -- canonicalize --hash sha384 dataset.nq
 moon test
 ```
 
-运行时输出各测试面的计数行（下表实测于 2026-10-30）：
+运行时输出各测试面的计数行（下表与 `suite-review.txt` 套件自报行同源）：
 
 | 面 | entries | plain | deferred |
 |---|---|---|---|
-| expand | 385 | 385 | 0 |
-| toRdf | 467 | 467 | 0 |
-| compact | 246 | 245 | 1（#t0038 版次越界超面，有意保留） |
+| expand | 389 | 389 | 0 |
+| toRdf | 468 | 468 | 0 |
+| compact | 247 | 246 | 1（#t0038 版次越界超面，有意保留） |
 | frame | 92 | 92 | 0 |
 | canon（RDFC-1.0） | 86 | 86 | 0 |
 | flatten | 58 | 58 | 0 |
 | fromRdf | 54 | 54 | 0 |
 | html | 50 | 50 | 0 |
-| **合计** | **1438** | **1437** | 1 |
+| **合计** | **1444** | **1443** | 1 |
 
 测试语料为 W3C json-ld-api / json-ld-framing / rdf-canon 三套件，存于
 `.rdf-tests/`，由 `SHA256SUMS` 锁定版本。

@@ -1,18 +1,19 @@
 # JSON-LD 子项目 · spec.md（规格）
 
 ## 1 范围
-### 做
-- JSON-LD 1.1 的 expansion（展开）
-- JSON-LD 1.1 的 toRDF（转 RDF 四元组）
+### 做（当前交付面）
+- JSON-LD 1.1 六算法：expansion / compaction / flatten / framing / toRDF / fromRDF
 - context 处理（作用域、term definition、@id/@type/@reverse/@nest）
 - IRI 展开（相对/绝对/compact/vocab 相对/blank node）
 - datatype coercion
 - @value/@list/@set/@graph/@included/@reverse/@nest 的语义
+- RDFC-1.0 数据集规范化、JCS（RFC 8785）规范化 JSON、HTML `application/ld+json` 抽取
 
-### 暂不做（看擂台是否考）
-- framing
-- canonicalization（URDNA2015/RDFC-1.0）
-- compaction（除非擂台考）
+### 已实现（原立项期“暂不做”三行已随八面套件收官——现状以 §9 与 README 为准）
+- compaction（套件 247 条：246 plain + 1 版次越界留册）
+- framing（92/92）
+- canonicalization（RDFC-1.0，86/86）
+- fromRDF / flatten / HTML 抽取 / JCS（RFC 8785）/ CLI
 
 ## 2 不做什么（红线级）
 - 不建 AST 供 FSM 消费（JSON-LD 不走 FSM）
@@ -515,7 +516,7 @@ expand_standard/to_rdf 手写钩子），**不是模型 vs 引擎**——J2/J3 �
 | JSON 词法/语法层 | 自建四层（惰性 Lexer→Parser，GB 级流式；ADR-JL-001/003） | 不做（§2 红线）；用 core `@json.parse` | 已定案；core 语义勘定见 ctx.md §2 |
 | 键序/重复键 | ADR-JL-002 红线：`Array[(String, RawValue)]` 全量保留 | core `Object(Map)` 无序，重复键 last-wins 折叠 | J0 实证：可容（1.1 算法按属性排序 + JS 等价折叠）；J2 对拍收口 |
 | 数词形 | `RawNumber(Double, String)` 保留词形 | core 常见路径仅 Double；超 2^53-1 / strconv 回退时 `repr~` 留原文 | J0 实证注记；J3 toRDF 对拍收口 |
-| compaction | 核心层（Expander 的逆操作） | 暂不做（§1，看擂台） | 立案不排期；套件 compact 246 例规模在册 |
+| compaction | 核心层（Expander 的逆操作） | 已实现（§8.41–§8.52，套件 246 plain + 1 留册） | 已完成；与 §1 现状一致 |
 | N3 互操作（@graph↔Formula） | 规格 + ADR 在册 | 不在本子项目范围 | 两面各自收口后另立 |
 | Datalog / GraphDB Sink | 物化层规格在册 | 不做 | 同上 |
 | 性能底线（1μs/token 等） | 宪法量化条款 | 役P1 立法开工（2026-10-09，先测后优化） | 性能基线 `perf-baseline.txt` + 常备 harness `cmd/bench`；优化批次须 hotspot 实证先导（§9.6） |
