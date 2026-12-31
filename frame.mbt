@@ -7,7 +7,7 @@
 /// list pattern / @preserve 发射 / prune bnodes / 环检测。
 
 ///|
-/// framing 状态（REC framing state——骨架面：旗字段随 frameExpansion 批进）
+/// framing 状态（REC framing state）
 priv struct FrameState {
   /// "@default"（frame 顶层 @graph ⇒ frameDefault）| "@merged"（缺省）；
   /// mut（named-graph 递归位换名——§8.103，变异-恢复）

@@ -4,10 +4,10 @@
 /// compact IRI / base 相对化（段界对齐）/ datatype+language 吸收 / 裸值缺省
 /// 塌缩 / @id-term 串塌缩 / @list 吸收 + @set 保形 + 数组塌缩 / 值去重 /
 /// @reverse 正向提升 / @nest 重嵌 / @graph·@index 面 / 顶层形三条断言
-/// （0 → {} / 1 → 单对象 / n → @graph 包裹）/ @context 原文发射。
-/// 未实现面（deferred 在册）：scoped context 压缩（type/property-scoped term
-/// 选择——#tc001/#tc013 族）、容器逆形分组（@index/@id/@type/@language/@graph
-/// 容器——#tm001/#tla01 族）、@nest 链式/别名细化。
+/// （0 → {} / 1 → 单对象 / n → @graph 包裹）/ @context 原文发射 / scoped context
+/// 压缩（type/property-scoped term 选择）/ 容器逆形分组（@index/@id/@type/
+/// @language/@graph）/ @nest 链式与别名细化。
+/// 套件面：compact 246/246 plain（唯一留册 #t0038 版次越界，非缺口）。
 
 ///|
 /// 惰性索引取用（性能内部实现；每 terms-map 身份至多建一次，规则②）。
