@@ -442,11 +442,11 @@ fn merge_import_entries(
 }
 
 ///|
-/// ContextProcessor 实现（③批）：@context 声明 → ActiveContext 构建/继承（简单形态）。
+/// ContextProcessor 实现：@context 声明 → ActiveContext 构建/继承。
 /// 继承：terms/vocab/base 父副本（ADR-JL-4 不可变语义 = 副本）；数组 context = 逐项合并。
-/// 实现范围：term→IRI 字符串定义、@vocab（相对先经 base）、@base、term=null（移除）。
-/// 未落（红而非错）：term 定义对象形态（@type/@container——⑤批）、@language/@direction
-/// 默认（后由丙批落）。
+/// 覆盖：term 定义（字符串与对象形态：@id/@type/@container/@language/@direction/
+/// @index/@reverse/@prefix/@nest/@protected/@propagate/@import 等）、@vocab（相对先经
+/// base）、@base、默认 @language/@direction、term=null 移除。
 /// **己批**：远程 context String 臂（REC 4.1.2 步 5.2：resolve → skip → overflow
 /// → load → recurse；装载链终止两机制）。
 /// **庚批**：@import 预处理（步 5.4：装载 + 条目级合并 + 链式禁）+ 引用解析
@@ -723,12 +723,9 @@ impl ContextProcessor for StandardExpander with fn process_context(
               )
             }
           }
-          // 未实现 context 关键字（待办项——@protected 原落"term definition
-          // must be…"的误分类，修正为 Unsupported：@protected 族 16 枚
-          // 的待办去向是「@protected 批」，非 term 定义形态错误）
-          // @propagate 已在对象臂入口预扫描（REC 4.1.2 步 2）——此处跳过
+          // @propagate/@protected 已在对象臂入口预扫描（REC 4.1.2 步 2 /
+          // 默认保护位）——主循环跳过，避免按 term 定义再次解释
           "@propagate" => ()
-          // @protected 同上（对象臂入口预扫描：默认保护位）
           "@protected" => ()
           "@language" =>
             // 默认语言（丙批——#t0022/#t0041/#ter09 oracle）：串设置/null
