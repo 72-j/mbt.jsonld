@@ -21,7 +21,7 @@
 # 覆盖边界（**必写**：本面只覆盖"它覆盖的那部分"，读者不得误以为覆盖全；`const.md` §6.5.7）
 #   本面 = **套件自报行面**：八个官方套件 manifest 的 entries/plain/deferred 自报行。
 #   **不覆盖**：① **IR/产物面**（三表 → `gen.mbt` 逐字节黄金门 = 主仓 `fsm/jsonld_gen/gen_gate_test.mbt`；接口一致门
-#     = `interface_gate_test.mbt`）——门自证，另见 spec §5；② **覆盖率面**（行覆盖基线棘轮
+#     = `interface_gate_wbtest.mbt`）——门自证，另见 spec §5；② **覆盖率面**（行覆盖基线棘轮
 #     `coverage-baseline.txt`，只统计未设阈值）；③ **方言语义内部面**（各包 `*_wbtest.mbt`：
 #     IRI 规则链、JCS、RDFC-1.0、SHA-256/384、HTML 抽取等）；④ **性能面**（性能役两笔的实测
 #     对照记录在 todo §J2，不设门槛）。

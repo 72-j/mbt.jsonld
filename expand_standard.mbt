@@ -3,8 +3,9 @@
 /// 按关注点拆分：`iri_rules.mbt`（IRI 规则）/ `context_processing.mbt`（context 处理）/
 /// `term_definition.mbt`（term 定义）/ `container_map.mbt`（容器映射）/
 /// `expansion_body.mbt`（expansion 主体与关键字臂）/ `frame.mbt`（framing）。
-/// 未实现方法一律返回 `Unsupported("pending …")`（占位而非猜测语义）；
-/// 实现进度 = expand_standard_wbtest.mbt 的 Unsupported 计数（常驻待办清单）。
+/// 行内关键字臂（@language/@direction/@list/@set/@graph/@reverse/@nest/
+/// @included/@index）在 `expansion_body.mbt` 的 expand_object/helper 处理，
+/// 不再有 pending 占位 trait 方法；关键字路由表的对应行无 handler_hook。
 /// coercion 覆盖形态 A（显式 @type → datatype）；形态 B（@id coercion）/
 /// 形态 C（@json）超面。
 

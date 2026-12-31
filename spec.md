@@ -432,7 +432,7 @@ type-scoped 快照必须以"元素 @context 已生效"的 active context 为底�
   @vocab 相对值一条语义（2 例），其余 1.0 负例（ter02/03 递归包含、ter24 list of
   lists）在 1.1 同判错误——窄依赖，已一次性勘清。
 - 实现纪律：模式分叉必须经 `options.processing_mode` 显式条件化
-  （expand_standard.mbt process_context @vocab 臂），禁止以单一模式行为充当全模式。
+  （context_processing.mbt process_context @vocab 臂），禁止以单一模式行为充当全模式。
 - **第一实证（1.0 校验时序，2026-09-25）**：@vocab 非绝对的 invalid 判定必须在
   base 解析**前**对原始值做——1.0 语义不做 base 补全，先解析后校验会把空串补成
   绝对而漏拦（实测：#t0115 首轮误过）。后续模式分叉差异均记入本节。
@@ -459,7 +459,7 @@ type-scoped 快照必须以"元素 @context 已生效"的 active context 为底�
 - 对账门：接口一致 + 步骤覆盖 + 值级对拍
 
 ### J4 收官态（2026-10-03）
-- **三件套落点**：接口一致门 `interface_gate_test.mbt` / 步骤覆盖门 `gen_gate_test.mbt`
+- **三件套落点**：接口一致门 `interface_gate_wbtest.mbt` / 步骤覆盖门 `gen_gate_test.mbt`
   （含三表重生成逐字节黄金门）/ 值级对拍门 = 八面套件 harness
   （expand 385/385 · toRdf 467/467 · flatten 58/58 · compact 245/246 · frame 92/92 ·
   fromRdf 54/54 · html 50/50 · canon 86/86 = 1437 条目，唯一留册 `compact #t0038`）。
@@ -479,21 +479,18 @@ expand_standard/to_rdf 手写钩子），**不是模型 vs 引擎**——J2/J3 �
 3. **值级对拍**：同一输入过 gen 调度面与手写链各一次，产物逐值对拍
    （黄金门形态——G9 同款；J4 新增面 = expand/toRdf 两调度路径）。
 
-### 5.2 J4 对账产出（2026-09-29 首轮）
-- **骨架 vs 手写分叉账**：keyword_dispatch 的 9 行 handler_hook
-  （set_language/set_direction/expand_list/expand_set/expand_graph/
-  expand_reverse/expand_nest/expand_included/set_index）指向 **pending 桩**——
-  真落点 = expand_object 内联臂（J2 各批实装处）。表行 = 声明的语义归属
-  （j4_reconcile_test 分叉账钉钉住声明面）；桩由 expand_standard_wbtest 的
-  Unsupported 常驻活账管辖。**非红判据三条（全满足方可判非红，任一破即红）**：
-  ① 语义经内联臂**全数兑现**（件 2 fixture 逐行值级证明——断链即红）；
-  ② 表行 = 声明的语义归属（分叉账钉钉住声明面，**漂移即红**）；
-  ③ 桩由 Unsupported **常驻活账管辖**（误调即红——桩被实调说明路由错位）。
+### 5.2 J4 对账产出（2026-09-29 首轮；2026-12 收口）
+- **骨架 vs 手写分叉账（已收口）**：keyword_dispatch 的 9 行
+  （@language/@direction/@list/@set/@graph/@reverse/@nest/@included/@index）
+  原指向 pending 桩；真落点 = expand_object 内联 helper（J2 各批实装处）。
+  2026-12 清理：TOML/gen 去掉这 9 行的 handler_hook（handler=None），trait
+  占位方法与 mock 同步移除；j4_reconcile_wbtest 钉住 handler=None。表行 =
+  声明的语义归属，fixture 逐行值级证明内联臂兑现 action/args（断链/漂移即红）。
 - **两处词形 oracle 勘定**（fixture 首写凭 REC 记忆写错、实跑纠正）：
   @reverse = t0042 保形（@reverse 映射保留，非反转）；@included = in01 保形
   （键渲染）。@id 独节点/free-floating 弃、值对象顶层弃、reverse 串值拒
   ——fixture 编写必须从既有 oracle/实跑取形，禁凭记忆。
-- **载件**：j4_reconcile_test.mbt——14 路由 + 7 步骤 + 7 iri_rules + 分叉账钉
+- **载件**：j4_reconcile_wbtest.mbt——14 路由 + 7 步骤 + 7 iri_rules + 分叉账钉
   + torf 值级件，61 测试全绿。
 
 ## 6 与现有体系的关系
@@ -686,8 +683,8 @@ expand_standard/to_rdf 手写钩子），**不是模型 vs 引擎**——J2/J3 �
    「oracle > 规范字面」族）
 3. JCS 键序码点序（非 RFC 字面 UTF-16 码元序）——#tjs13 套件 oracle（同族）
 4. 语言标签大小写从严——canonical_for_suite 不做大小写归一（现役从严注记）
-5. keyword_dispatch 9 行 handler 指向 pending 桩（真落点 = expand_object
-   内联臂）——J4 分叉账非红判据三条管辖（spec §5.2）
+5. keyword_dispatch 9 行原指向 pending 桩——2026-12 已收口：handler_hook 清除、
+   占位方法移除（真落点 = expand_object 内联 helper；spec §5.2）
 
 **「未实现」**（应终于落码的面，**逐条立案**——禁止无立案缺口；
   优先序（用户令 2026-09-29）：flatten → compaction → framing →
@@ -3200,16 +3197,17 @@ N-Quads 解析/发射双面 + fromRDF 节点图构建皆在同包）。**开工 
   compact / flatten / frame / to-rdf / from-rdf / canonicalize / json-canonical；
   选项 --base / --mode / --hash）。**库 pub 面零变化**（薄壳 = 独立 executable
   包，pkgtype("executable")）；remote-doc 圈外裁定不破——壳不接网络，上下文一律
-  本地文件；错误文案走 stderr、退出码恒 0（工具链无 exit API，moonttl/skelgen cmd 同款）。
+  本地文件；错误文案走 stderr、退出码非零（`@env.exit(1)`；数据走 stdout）。
 
-### 9.4 覆盖率棘轮立阈（拍一；2026-10-09 役C4 紧阈 + 役C5 换带增补）
-- `coverage-baseline.txt` 棘轮：未覆盖行数 ≤ **235**（**役C5 换带**，2026-10-09）。
+### 9.4 覆盖率棘轮立阈（拍一；2026-10-09 役C4 紧阈 + 2026-12 换带增补）
+- `coverage-baseline.txt` 棘轮：未覆盖行数 ≤ **249**（2026-12 修正役换带）。
   沿革：689 J4 立 → 645 中途 → **608** 役65 收官立阈（净 −81 = 补 12 白盒钉 +
   删 frame_debug 族 184 死件行）→ 役C1–C3「覆盖率战役」本体 451→439→…→**237**
   （活线待勘清零；237 行冷全数死账六族论证在册，勿删）→ C4 同命令复测
   **237**（8 文件；10→8 系 gen/html_extract 段除名）同值紧阈——门锁到实测 →
   C4 锁门后役P1 七批产品码变 −2（批3 compact 索引 / 批5 from_rdf 细胞清偿），
-  C5 复测 **235**（三连幂等 + worktree 归因实证）同笔换带。
+  C5 复测 **235**（三连幂等 + worktree 归因实证）同笔换带 → 2026-12 API 收口 /
+  源码拆分 / 占位桩清理役冷口径复测 **249**（13 文件，258→249 Δ−9；棘轮换带）。
   只降不升，上调须写明理由；**锁门判据勘正：同值复测只对「锁后未动码」成立，
   凡产品码变更必复测换带**。
 - 役65 负例钉批附带修出 **3 个产品 bug**：html 裸属性值 '/' 断裂

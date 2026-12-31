@@ -165,8 +165,13 @@ let loader = url => fetch_document(url)
 
 - 远程文档抓取：库内不做网络 I/O，远程上下文经 `load_context` 回调由调用方
   注入；W3C remote-doc 套件用例不纳入测试范围。
+- 数模型：`JsonValue::Number` 为 IEEE 754 double；`parse_json` 在解析边界拒绝
+  非有限数（NaN/±Inf）。超过 double 精确域的数词形/原始 repr 不保留。
 
-定位与边界的完整说明见 `spec.md` §9。
+定位与边界的完整说明见 `spec.md` §9；源码按关注点拆分（`iri_rules.mbt` /
+`context_processing.mbt` / `term_definition.mbt` / `container_map.mbt` /
+`expansion_body.mbt` / `frame.mbt` / `to_rdf.mbt` / `jcs.mbt` / `canon_rdfc10.mbt` /
+`html_extract.mbt`）。
 
 ## 命令行工具
 

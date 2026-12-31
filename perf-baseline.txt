@@ -203,7 +203,7 @@
 #      4.8×/倍增。**批4 码级坐实 = ⑨ 同一码点**（见⑨）。
 #   ⑨ **expand_nest 二次形状（批2 核③「无回归」撤回 → 批4 已修）**：2000/
 #      4000/8000/16000 = 48/154/582/2026ms（每倍增 ~3.5×）。**批4 根因坐实**：
-#      expand_object 平铺属性合并（expand_standard.mbt:1257——壬子批 #t0034/
+#      expand_object 平铺属性合并（现 expansion_body.mbt；拆分前 expand_standard.mbt:1257——壬子批 #t0034/
 #      #t0114 同 IRI 单键累加）**逐键线性扫全量 properties ⇒ O(P²)**——J2 索引
 #      化了 nest 合并（merge_property_values）却漏了此平铺点；⑧⑨ 同源。
 #      量级核算：20k²/2×13ns≈2.7s ≈ expand 相实测 2.7s ✓（40k 8×10⁸≈10.7s ✓）。

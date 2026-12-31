@@ -8,6 +8,17 @@
 **通用库**——pub 面 = API 承诺面，动 pub 过定位判据（const §5 引用条 /
 spec §9）。本清单是它们里「会咬人」项的速查入口。
 
+## 〇、源码布局（2026-12 按关注点拆分后）
+
+- 装配：`expand_standard.mbt`（`StandardExpander` + extend）、`engine.mbt`（顶层入口/调度）
+- expansion：`iri_rules.mbt`（IRI 规则）、`context_processing.mbt`（context 处理）、
+  `term_definition.mbt`（REC 4.2.2 term 定义）、`container_map.mbt`（容器映射）、
+  `expansion_body.mbt`（关键字臂/term 值/值对象/数组）
+- 其它算法：`compact_standard.mbt`、`frame.mbt`、`to_rdf.mbt`（发射）、`jcs.mbt`、
+  `from_rdf.mbt`、`nquads_parse.mbt`、`canon_rdfc10.mbt`、`html_extract.mbt`
+- 公共面：仅高层入口 + 稳定数据类型（`pkg.generated.mbti`）；suite helper 在
+  `test_support/` 子包。旧文档里的 `expand_standard.mbt` 行号锚为拆分前历史口径。
+
 ## 一、语言坑（MoonBit；jsonld 已编译器实证）
 通则见根 `AGENTS.md` §Language pitfalls。jsonld 侧高频：
 

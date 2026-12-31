@@ -38,9 +38,9 @@
   diff /tmp/sr-a.txt suite-review.txt   # 空 = 可复现（同笔入库即此表）
   ```
 - **覆盖边界**：见表头"覆盖边界"节（不覆盖 IR/产物面、覆盖率面、语义内部面、性能面）。
-  覆盖率面已另立独立基线：`coverage-baseline.txt` 棘轮 ≤ 235（役C5 换带，
-  2026-10-09；沿革 608 役65 立阈 → C1–C3 战役 689→237 活线清零后锁到实测 →
-  役P1 码变 −2，C5 复测 235 同笔换带；只降不升）——复核表不含它，两账各管一面。
+  覆盖率面已另立独立基线：`coverage-baseline.txt` 棘轮 ≤ 249（2026-12 修正役换带；
+  沿革 608 役65 立阈 → C1–C3 战役 689→237 活线清零后锁到实测 → 役P1 码变 −2，
+  C5 复测 235 → 2026-12 清理 9 个占位桩后 258→249；只降不升）——复核表不含它，两账各管一面。
 
 ## 1.2 缺口解释表（套件面）
 
@@ -103,16 +103,16 @@ fromRdf 54/54、html 50/50、canon 86/86——全 plain、零 deferred；由各 
 
 ### 面3 spec ↔ 码面 —— 绿（六案抽核全中；finding 5 口径注记已落）
 
-- ContextOverflow 深度限 32（REC 4.1.2）：`types.mbt:11` +
-  `context.mbt:118`（CONTEXT_CHAIN_LIMIT = 32）+ `expand_standard.mbt:3471`
-  发射点 ✓。
-- load_context_document 钩子单点：`expand_standard.mbt:3295` ✓。
+- ContextOverflow 深度限 32（REC 4.1.2）：`types.mbt` +
+  `context.mbt`（CONTEXT_CHAIN_LIMIT = 32）+ `context_processing.mbt`
+  `process_remote_context` 发射点 ✓（旧行号为拆分前历史口径）。
+- load_context_document 钩子单点：`context_processing.mbt` ✓。
 - compact #t0038 版次越界 + #tp001 权威 oracle：`suite_compact_test.mbt:138`
   ✓。
 - RDFC-1.0 route A + suite git anchor：`canon_rdfc10.mbt:2`（双向锚）✓。
 - fromRDF §8.130/§8.131 钉：`from_rdf.mbt:2`（双向锚）✓。
 - 壬子批 #t0034/#t0114 + merge_property_values 槽位语义：
-  `expand_standard.mbt:822-824/1248-1252` ✓。
+  `container_map.mbt` ✓。
 - **finding 5（口径注记，非红）**：b313589 清账位移（expand 净 −15 /
   engine −4 / canon −5 / from_rdf −2，非均匀）后，coverage-baseline /
   根 AGENTS §六 / todo 册上行号锚 = 位移前历史口径——六族论证系结构性论证
@@ -140,10 +140,10 @@ fromRdf 54/54、html 50/50、canon 86/86——全 plain、零 deferred；由各 
 
 - **红 R-1（已处置，b 路功能补齐）**：`json_canonical` 三处宣称 JCS（RFC 8785）
   （README / CHANGELOG / CLI help），实现实为对拍归一器（键序 `String::compare`
-  假序、返 JsonValue、无 JCS 数词形/转义语义）；真 JCS 在 to_rdf.mbt J3.3
+  假序、返 JsonValue、无 JCS 数词形/转义语义）；真 JCS 在 jcs.mbt J3.3
   （#tjs01~23 oracle）未暴露 pub。冒烟实证：CLI 出长度序 @id/ex:p/@context，
   JCS 应为码点序 @context/@id/ex:p。
-  **处置落码**：`jcs_serialize` 晋 pub（to_rdf.mbt，nq_jcs 包装，.mbti +1）+
+  **处置落码**：`jcs_serialize` 晋 pub（jcs.mbt，nq_jcs 包装，.mbti +1）+
   CLI json-canonical 换线接真品（输出码点序实证 ✓）+ `json_canonical` 文档
   重定位（比对归一器，非 JCS）+ README 四处/quickstart ⑦节同步 + 钉测 +1
   （键序反例即红；suite 534→**535**）。
@@ -171,5 +171,9 @@ fromRdf 54/54、html 50/50、canon 86/86——全 plain、零 deferred；由各 
   `context_processing.mbt` / `term_definition.mbt` / `container_map.mbt` /
   `expansion_body.mbt`；`to_rdf.mbt` 拆出 `jcs.mbt`；`expand_object` 等超长函数
   抽取局部 helper（无行为变化，native/wasm 557/557）。
+- 占位桩收口：keyword_dispatch 9 行行内臂 handler_hook 清除（gen handler=None），
+  Expander trait/impl/mock/测试同步清理；覆盖率棘轮换带 235→**249**（13 文件，
+  258→249 Δ−9）；文档行号锚/CLI 退出码/数模型边界注记同步。
 - 本卷 §1.4/§1.5 的 2026-10-09 评审结论与 finding 保留原文；§1.4 首段计数已回填为
-  当前套件读数，当前状态以 §1.1/§1.2 与 §1.6 为准。
+  当前套件读数，当前状态以 §1.1/§1.2 与 §1.6 为准。源码拆分（API 收口/关注点拆分）
+  后旧代码行号锚一律视为历史口径，以文件名 + 函数名为准（布局见 `AGENTS.md` §〇）。

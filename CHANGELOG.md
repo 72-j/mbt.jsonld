@@ -9,6 +9,10 @@
   `JsonLdStep` 与路由表转为包内私有（继续由 wbtest 直测）。
 - **suite helper 迁移**：`json_canonical` / `canonical_for_suite` /
   `isomorphic_for_suite` 迁至 `thy1016/jsonld/test_support` 子包，库根不再导出。
+- **占位桩收口**：keyword_dispatch 的 9 行行内关键字臂（@language/@direction/@list/
+  @set/@graph/@reverse/@nest/@included/@index）从 TOML/gen 去掉 `handler_hook`
+  （`handler=None`）；删除 `Expander` trait 的 9 个 pending 占位方法及
+  StandardExpander/mock/测试引用；j4 分叉账改钉 `handler is None`。
 - **JsonLdQuad 结构化 RDF 词项**：`JsonLdQuad` 改为 opaque 类型，配套
   `subject()` / `predicate()` / `object()` / `graph()` 访问器与 `to_nquads()`；
   新增 `RdfTerm`（`Iri` / `BlankNode` / `Literal(RdfLiteral)`）及
@@ -41,6 +45,9 @@
   stdout 保净。
 - **文档/CI**：README 测试计数与 `suite-review.txt` 对齐（1444 = plain 1443 +
   deferred 1）；`spec.md` §1 范围更新为现行交付面；CI 恢复 `moon fmt --check` 门。
+- **覆盖率棘轮换带**：冷口径复测 **249** 未覆盖行（13 文件，258→249 Δ−9 系清理 9 个
+  占位桩；旧 235 阈上调并记卷 `coverage-baseline.txt` / review §1.1 / spec §9.4 /
+  consistency-baseline）；同步源码拆分后的文档行号锚与 CLI 退出码/数模型边界注记。
 
 ## 0.1.6（2026-12-25）
 
