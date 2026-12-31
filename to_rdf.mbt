@@ -1045,10 +1045,10 @@ fn nq_node_to_rdf(
 }
 
 ///|
-/// toRDF 实现（J3.1——REC §6 对应物；批边界见 spec §8）：展开形 → 四元组。
-/// **批内**：串/语言/显式 datatype/bnode（含回写 emit-once）/rdf:type/
-/// @list 链/具名图 + 默认图/反向。**后续批**：数值典范形（J3.2——raw 词形
-/// 直出）、@json→rdf:JSON+JCS（J3.3）、rdfDirection（J3.4，本批 direction 弃）。
+/// toRDF 实现（J3——REC §6 对应物；批边界见 spec §8）：展开形 → 四元组。
+/// 覆盖：串/语言/显式 datatype/bnode（emit-once）/rdf:type/@list 链/
+/// 具名图 + 默认图/反向/数值典范形（J3.2 raw 词形直出）/@json→rdf:JSON+JCS
+/// （J3.3）/rdfDirection（J3.4）。
 impl ToRdfProcessor for StandardExpander with fn node_to_quads(
   _self,
   expanded : Array[ExpandedValue],
