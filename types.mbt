@@ -159,8 +159,7 @@ pub(all) enum ProcessingMode {
 }
 
 ///|
-/// 展开后的节点对象（树递归的中间态）
-/// 字段只列骨架需要的；完整字段随覆盖面扩展
+/// 展开后的节点对象（树递归的中间态；字段按当前覆盖面完整列出）
 #derive(Debug)
 priv struct ExpandedNode {
   /// 节点标识（@container @id 映射批起为 mut：条目无 @id 时由 id map 索引写入——
@@ -176,7 +175,7 @@ priv struct ExpandedNode {
   /// mut（F2 同 id 预合并——首见对象原地并集 included）
   mut included : Array[ExpandedNode]?
   /// 节点 @index（@container 映射批：index map 应用——#tc013 oracle：index map
-  /// 的键写入条目 @index；值对象位未落，挂后续 index 批）
+  /// 的键写入条目 @index；值对象位由 ExpandedLiteral.index 承载，见下）
   mut index : String?
 }
 

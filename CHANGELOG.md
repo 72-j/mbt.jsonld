@@ -28,6 +28,11 @@
   `process_expanded_term_definition`、`process_context`、`compact_node_jv`、
   `frame_invoke`（537→197 行）等超长函数抽取局部 helper；行为与套件读数不变
   （native/wasm 557/557）。
+- **契约/注释涟漪清理**：`lookup_term` 未命中改 `InvalidValue("term not defined")`
+  （去掉最后一个 Unsupported 占位；产品 `expand_iri` 内联查表不依赖该 hook 的
+  未命中路径）；契约烟雾测试更名并改为真实行为断言；同步 `iri_rules` /
+  `context_processing` / `to_rdf` / `types` 中已落批的过时注释，以及
+  `AGENTS.md` 死账口径（237→249/13 文件）。
 
 ### 修正
 
