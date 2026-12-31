@@ -1238,358 +1238,11 @@ fn frame_invoke(
         if node.index is Some(_) {
           output.index = node.index
         }
-        // 性质位走查
-        for pair in node.properties {
-          let property = pair.0
-          // explicit 收编门（REC：性质不在帧 + explicit ⇒ MUST NOT 加值
-          // ——#t0005 oracle：contributor 弃、title/contains 帧内保）
-          let frame_values = frame_property_values(frame_node, property)
-          if explicit && frame_values is None {
-            continue
-          }
-          for item in pair.1 {
-            match item {
-              ExpandedValue::Node(ref_node) => {
-                // node reference → 子帧递归（帧缺位 = 合成空帧全嵌；
-                // REC "first value from property in frame as frame"）
-                let sub_frame : ExpandedNode = match frame_values {
-                  Some(fvs) =>
-                    match fvs[0] {
-                      ExpandedValue::Node(pattern) => pattern
-                      _ =>
-                        frame_synthesized_pattern(embed, explicit, require_all)
-                    }
-                  None =>
-                    frame_synthesized_pattern(embed, explicit, require_all)
-                }
-                match ref_node.id {
-                  Some(ref_id) => {
-                    // REC "copy of state with embedded=true"——变异-恢复
-                    // 等价（DFS 单链）
-                    let saved_embedded = state.embedded
-                    state.embedded = true
-                    frame_invoke(
-                      state,
-                      [ref_id],
-                      sub_frame,
-                      Prop(output, property),
-                    )
-                    state.embedded = saved_embedded
-                  }
-                  None => ()
-                }
-              }
-              ExpandedValue::Value(_) =>
-                // 值位 pattern 过滤（值 pattern 精确/通配/match-none——
-                // t0036-45/t0023 判定面）
-                if frame_value_kept(frame_node, property, item) {
-                  // 语言 pattern 配值小写规范形（t0045 oracle——REC Value
-                  // Pattern Matching 双侧小写规范的输出侧显形；拷贝发，
-                  // 不扰 subject map 原值）
-                  let mut lowered = false
-                  match frame_property_values(frame_node, property) {
-                    Some(patterns) =>
-                      match patterns.get(0) {
-                        Some(ExpandedValue::Node(pattern_node)) =>
-                          if frame_is_value_pattern(pattern_node) &&
-                            frame_property_values(pattern_node, "@language")
-                            is Some(_) {
-                            match item {
-                              ExpandedValue::Value(value_lit) => {
-                                frame_output_add(
-                                  output,
-                                  property,
-                                  ExpandedValue::Value(
-                                    frame_language_lowered_lit(value_lit),
-                                  ),
-                                )
-                                lowered = true
-                              }
-                              _ => ()
-                            }
-                          }
-                        Some(ExpandedValue::Value(pattern_lit)) =>
-                          if pattern_lit.language is Some(_) {
-                            match item {
-                              ExpandedValue::Value(value_lit) => {
-                                frame_output_add(
-                                  output,
-                                  property,
-                                  ExpandedValue::Value(
-                                    frame_language_lowered_lit(value_lit),
-                                  ),
-                                )
-                                lowered = true
-                              }
-                              _ => ()
-                            }
-                          }
-                        _ => ()
-                      }
-                    None => ()
-                  }
-                  if !lowered {
-                    frame_output_add(output, property, item)
-                  }
-                }
-              ExpandedValue::List(items, ..) => {
-                // list 位（§8.101——REC 逐项：ref 递归嵌（子帧 = 帧 list
-                // pattern 首值，缺 ⇒ 合成空帧）；值项收；t0055-58）
-                let list_patterns : Array[ExpandedValue] = match
-                  frame_property_values(frame_node, property) {
-                  Some(fvs) =>
-                    match fvs.get(0) {
-                      Some(ExpandedValue::List(ps, ..)) => ps
-                      _ => []
-                    }
-                  None => []
-                }
-                let out_items : Array[ExpandedValue] = []
-                frame_trace(
-                  state,
-                  "  LIST " +
-                  property +
-                  " patterns=" +
-                  list_patterns.length().to_string() +
-                  " items=" +
-                  items.length().to_string(),
-                )
-                for listitem in items {
-                  match listitem {
-                    ExpandedValue::Node(ref_node) =>
-                      match ref_node.id {
-                        Some(ref_id) => {
-                          // 子帧 = 帧 list pattern 首个 node pattern；pattern
-                          // 全为值 pattern ⇒ 节点项不配不收（t0057 node2
-                          // oracle——值 pattern 不嵌节点）；pattern 缺 ⇒ 合成
-                          // 帧继承旗（t0055）
-                          let mut node_pattern : ExpandedNode? = None
-                          for one_pattern in list_patterns {
-                            match one_pattern {
-                              ExpandedValue::Node(pn) =>
-                                if !frame_is_value_pattern(pn) {
-                                  node_pattern = Some(pn)
-                                  break
-                                }
-                              _ => ()
-                            }
-                          }
-                          match node_pattern {
-                            Some(_) =>
-                              frame_trace(
-                                state,
-                                "  LISTITEM node-embed " + ref_id,
-                              )
-                            None =>
-                              if list_patterns.is_empty() {
-                                frame_trace(
-                                  state,
-                                  "  LISTITEM synth-embed " + ref_id,
-                                )
-                              } else {
-                                frame_trace(state, "  LISTITEM DROP " + ref_id)
-                              }
-                          }
-                          let sub_frame : ExpandedNode = match node_pattern {
-                            Some(pattern) => pattern
-                            None =>
-                              if list_patterns.is_empty() {
-                                frame_synthesized_pattern(
-                                  embed, explicit, require_all,
-                                )
-                              } else {
-                                continue
-                              }
-                          }
-                          let saved_embedded = state.embedded
-                          state.embedded = true
-                          frame_invoke(
-                            state,
-                            [ref_id],
-                            sub_frame,
-                            Values(out_items),
-                          )
-                          state.embedded = saved_embedded
-                        }
-                        None => ()
-                      }
-                    ExpandedValue::Value(_) => out_items.push(listitem)
-                    _ => out_items.push(listitem)
-                  }
-                }
-                match state.probe {
-                  Some(t) => {
-                    let n_s = StringBuilder()
-                    for oi in out_items {
-                      match oi {
-                        ExpandedValue::Value(lit) => {
-                          n_s.write_string("V(")
-                          n_s.write_string(lit.value)
-                          n_s.write_string(") ")
-                        }
-                        ExpandedValue::Node(nn) => {
-                          n_s.write_string("N(")
-                          n_s.write_string(probe_id_text(nn))
-                          n_s.write_string(") ")
-                        }
-                        ExpandedValue::List(_, ..) => n_s.write_string("L ")
-                      }
-                    }
-                    state.probe = Some(
-                      t +
-                      "  LIST-OUT " +
-                      property +
-                      " n=" +
-                      out_items.length().to_string() +
-                      " [" +
-                      n_s.to_string() +
-                      "]\n",
-                    )
-                  }
-                  None => ()
-                }
-                frame_output_add(
-                  output,
-                  property,
-                  ExpandedValue::List(out_items, index=None),
-                )
-              }
-            }
-          }
-        }
-        // 帧缺位性质 @preserve 发射（REC：frame 非 keyword 性质（@type
-        // 走 types 字段不在列）不 in output ⇒ 性质帧首值判 @omitDefault，
-        // 未跳则发 {@preserve: @default 值拷贝 | "@null"}——#t0009 四臂
-        // / #t0005 ex:null oracle）。@reverse 臂随 reverse 簇批
-        for frame_pair in frame_node.properties {
-          let property = frame_pair.0
-          if property.get_char(0) is Some('@') {
-            // @type default 注入（t0064——jsonld.js "allow through default
-            // types"：节点无型时帧 @type default IRI 即其型；有型 = 已在
-            // output 不注入。expanded 形 Node pattern 携 @default IRI）
-            if property is "@type" && output.types.is_empty() {
-              for type_value in frame_pair.1 {
-                match type_value {
-                  ExpandedValue::Node(pattern_node) =>
-                    match frame_property_values(pattern_node, "@default") {
-                      Some(default_values) =>
-                        match default_values.get(0) {
-                          Some(ExpandedValue::Value(lit)) =>
-                            if !output.types.contains(lit.value) {
-                              output.types.push(lit.value)
-                            }
-                          _ => ()
-                        }
-                      None => ()
-                    }
-                  _ => ()
-                }
-              }
-            }
-            continue
-          }
-          let mut already = match frame_property_values(output, property) {
-            Some(existing) => !existing.is_empty()
-            None => false
-          }
-          // term 键同指显式放行（t0010——帧展开 concat IRI vs 输入键自
-          // 映射 IRI：output 键为在册 term 键且其 IRI 映射 = 帧性质 IRI
-          // ⇒ 同指已在册，不按缺位发 @preserve null）
-          if !already {
-            for out_pair in output.properties {
-              if !out_pair.1.is_empty() {
-                match state.compaction_terms.get(out_pair.0) {
-                  Some(term_iri) => if term_iri == property { already = true }
-                  None => ()
-                }
-              }
-            }
-          }
-          if already {
-            continue
-          }
-          // 性质帧：pattern 首值；match-none 形（空清单——t0023 ex:p）=
-          // 无帧（无 @default/@omitDefault 可读 ⇒ 发 "@null"）
-          let property_frame : ExpandedNode? = match frame_pair.1.get(0) {
-            Some(ExpandedValue::Node(pattern)) => Some(pattern)
-            _ => None
-          }
-          let omit = match property_frame {
-            Some(pf) => frame_flag_word(pf, "@omitDefault") is Some("true")
-            None => false
-          }
-          if omit {
-            continue
-          }
-          let preserved : Array[ExpandedValue] = match property_frame {
-            Some(pf) =>
-              match frame_property_values(pf, "@default") {
-                Some(default_values) => {
-                  let copy : Array[ExpandedValue] = []
-                  for v in default_values {
-                    copy.push(v)
-                  }
-                  copy
-                }
-                None => [literal_of("@null", None)]
-              }
-            None => [literal_of("@null", None)]
-          }
-          frame_output_add(
-            output,
-            property,
-            ExpandedValue::Node({
-              id: None,
-              types: [],
-              properties: [("@preserve", preserved)],
-              reverse_props: [],
-              graph: None,
-              included: None,
-              index: None,
-            }),
-          )
-        }
-        // @reverse 臂（§8.101——flattened subjects 反扫：正性质 rev_prop
-        // 含指向 id 之 reference 者入配得数组；帧侧 reverse_props 汇流
-        // 字面键与别名 term——t0028/29）
-        let reverse_subjects = subject_map.keys().collect()
-        reverse_subjects.sort()
-        for rev_pair in frame_node.reverse_props {
-          let rev_prop = rev_pair.0
-          let sub_frame : ExpandedNode = match rev_pair.1.get(0) {
-            Some(ExpandedValue::Node(pattern)) => pattern
-            _ => frame_empty_pattern()
-          }
-          let rev_items : Array[ExpandedValue] = []
-          for other_id in reverse_subjects {
-            if other_id == id {
-              continue
-            }
-            match subject_map.get(other_id) {
-              Some(other_node) => {
-                let mut points = false
-                for v in frame_node_values(other_node, rev_prop) {
-                  match v {
-                    ExpandedValue::Node(ref_node) =>
-                      match ref_node.id {
-                        Some(ref_id) => if ref_id == id { points = true }
-                        None => ()
-                      }
-                    _ => ()
-                  }
-                }
-                if points {
-                  let saved_embedded = state.embedded
-                  state.embedded = true
-                  frame_invoke(state, [other_id], sub_frame, Values(rev_items))
-                  state.embedded = saved_embedded
-                }
-              }
-              None => ()
-            }
-          }
-          output.reverse_props.push((rev_prop, rev_items))
-        }
+        frame_invoke_properties(
+          state, node, output, frame_node, explicit, embed, require_all,
+        )
+        frame_invoke_preserve_defaults(state, output, frame_node)
+        frame_invoke_reverse(state, subject_map, id, frame_node, output)
         frame_parent_add(parent, ExpandedValue::Node(output))
         let _ = state.embed_stack.pop()
         state.embedded_map[embed_key] = true
@@ -2019,5 +1672,486 @@ fn probe_id_text(n : ExpandedNode) -> String {
   match n.id {
     Some(i) => i
     None => "None"
+  }
+}
+
+///|
+/// framing 旗 keyword 判（frameExpansion 保形面——spec §8.96 帧旗矩阵）：
+/// 四旗以词形入 pattern properties；@embed 值域校验随 embed 状态机批
+fn is_framing_flag_key(key : String) -> Bool {
+  key == "@embed" ||
+  key == "@explicit" ||
+  key == "@requireAll" ||
+  key == "@omitDefault"
+}
+
+///|
+/// @default 值保形（帧旗批——spec §8.96）：`@null` 串/null ⇒ `"@null"`
+/// 标桩（framing 算法 compaction 后替换为 null）；其余串词形保形（不作
+/// IRI 展开——#t0009 "custom-default" oracle）；number/bool raw 保形；
+/// 对象 → 值对象展开（Value）；数组摊开（`["@null"]` 单元素形——t0063）
+fn StandardExpander::frame_preserve_default(
+  self : StandardExpander,
+  active : ActiveContext,
+  raw : JsonValue,
+  options : JsonLdOptions,
+) -> Result[Array[ExpandedValue], JsonLdError] {
+  match raw {
+    JsonValue::Null => Ok([literal_of("@null", None)])
+    JsonValue::String(word) =>
+      if word == "@null" {
+        Ok([literal_of("@null", None)])
+      } else {
+        Ok([literal_of(word, None)])
+      }
+    JsonValue::Number(number_value) =>
+      Ok([literal_of("\{number_value}", Some(JsonValue::Number(number_value)))])
+    JsonValue::Bool(flag) =>
+      Ok([
+        literal_of(
+          if flag {
+            "true"
+          } else {
+            "false"
+          },
+          Some(JsonValue::Bool(flag)),
+        ),
+      ])
+    JsonValue::Array(items) => {
+      let out : Array[ExpandedValue] = []
+      for item in items {
+        match self.frame_preserve_default(active, item, options) {
+          Ok(values) =>
+            for v in values {
+              out.push(v)
+            }
+          Err(e) => return Err(e)
+        }
+      }
+      Ok(out)
+    }
+    JsonValue::Object(_) =>
+      match StandardExpander::expand_element(self, active, raw, None, options) {
+        Ok(Some(v)) => Ok([v])
+        Ok(None) => Ok([])
+        Err(e) => Err(e)
+      }
+  }
+}
+
+///|
+/// 值 pattern 成分保形（spec §8.97 值 pattern 批）：`{}` 通配 = 空 pattern
+/// 标桩；串 → 值（@type 位 IRI 经 type-scoped 展开，余词形）；null = 无
+/// （None）；数组位由调用方摊开后逐项入此
+fn StandardExpander::frame_value_pattern_component(
+  self : StandardExpander,
+  active : ActiveContext,
+  key : String,
+  raw : JsonValue,
+) -> Result[ExpandedValue?, JsonLdError] {
+  match raw {
+    JsonValue::Object(default_pairs) =>
+      if key == "@type" {
+        // @type default 对象保形（t0064——值 pattern 预扫路径与关键字臂
+        // 同归 expand_type_default_object；坍通配即失 @default）
+        Ok(Some(self.expand_type_default_object(active, default_pairs)))
+      } else {
+        Ok(Some(ExpandedValue::Node(frame_empty_pattern())))
+      }
+    JsonValue::Null => Ok(None)
+    JsonValue::String(word) =>
+      if key == "@type" {
+        // 负例 t0053（值 pattern 预扫路径的 @type 成分同帧文法值域——
+        // bnode 标识符不在册 ⇒ invalid frame）
+        if is_bnode_label(word) {
+          Err(
+            JsonLdError::InvalidValue(
+              "invalid frame: @type must not include a blank node identifier",
+            ),
+          )
+        } else {
+          match IriExpander::expand_iri(self, active, word, true, true) {
+            Ok(expanded) => Ok(Some(literal_of(expanded, None)))
+            Err(e) => Err(e)
+          }
+        }
+      } else {
+        Ok(Some(literal_of(word, None)))
+      }
+    _ => Ok(None)
+  }
+}
+
+///|
+/// @type default 对象保形（t0064——REC "@type MAY be a map with a @default
+/// entry, whose values are restricted to IRIs. Processors MUST preserve
+/// this value when expanding. All other entries of a default object MUST
+/// be ignored"）：@default 串 = type-scoped IRI 展开 ⇒ Node pattern 携
+/// @default 字面（匹配臂无条件配 + 输出侧缺型注入的载体）；无 @default
+/// （{} 通配）= 空 pattern
+fn StandardExpander::expand_type_default_object(
+  self : StandardExpander,
+  active : ActiveContext,
+  pairs : Array[(String, JsonValue)],
+) -> ExpandedValue {
+  let mut default_iri : String? = None
+  for pair in pairs {
+    if pair.0 is "@default" {
+      match pair.1 {
+        JsonValue::String(word) =>
+          match IriExpander::expand_iri(self, active, word, true, true) {
+            Ok(expanded) => default_iri = Some(expanded)
+            Err(_) => ()
+          }
+        _ => ()
+      }
+    }
+  }
+  match default_iri {
+    Some(iri) =>
+      ExpandedValue::Node({
+        id: None,
+        types: [],
+        properties: [("@default", [literal_of(iri, None)])],
+        reverse_props: [],
+        graph: None,
+        included: None,
+        index: None,
+      })
+    None => ExpandedValue::Node(frame_empty_pattern())
+  }
+}
+
+///|
+/// 性质位走查（引用递归嵌 / 值位 pattern 过滤 / list 位逐项嵌入）
+fn frame_invoke_properties(
+  state : FrameState,
+  node : ExpandedNode,
+  output : ExpandedNode,
+  frame_node : ExpandedNode,
+  explicit : Bool,
+  embed : EmbedPolicy,
+  require_all : Bool,
+) -> Unit {
+  for pair in node.properties {
+    let property = pair.0
+    let frame_values = frame_property_values(frame_node, property)
+    if explicit && frame_values is None {
+      continue
+    }
+    for item in pair.1 {
+      match item {
+        ExpandedValue::Node(ref_node) => {
+          let sub_frame : ExpandedNode = match frame_values {
+            Some(fvs) =>
+              match fvs[0] {
+                ExpandedValue::Node(pattern) => pattern
+                _ => frame_synthesized_pattern(embed, explicit, require_all)
+              }
+            None => frame_synthesized_pattern(embed, explicit, require_all)
+          }
+          match ref_node.id {
+            Some(ref_id) => {
+              let saved_embedded = state.embedded
+              state.embedded = true
+              frame_invoke(state, [ref_id], sub_frame, Prop(output, property))
+              state.embedded = saved_embedded
+            }
+            None => ()
+          }
+        }
+        ExpandedValue::Value(_) =>
+          if frame_value_kept(frame_node, property, item) {
+            let mut lowered = false
+            match frame_property_values(frame_node, property) {
+              Some(patterns) =>
+                match patterns.get(0) {
+                  Some(ExpandedValue::Node(pattern_node)) =>
+                    if frame_is_value_pattern(pattern_node) &&
+                      frame_property_values(pattern_node, "@language")
+                      is Some(_) {
+                      match item {
+                        ExpandedValue::Value(value_lit) => {
+                          frame_output_add(
+                            output,
+                            property,
+                            ExpandedValue::Value(
+                              frame_language_lowered_lit(value_lit),
+                            ),
+                          )
+                          lowered = true
+                        }
+                        _ => ()
+                      }
+                    }
+                  Some(ExpandedValue::Value(pattern_lit)) =>
+                    if pattern_lit.language is Some(_) {
+                      match item {
+                        ExpandedValue::Value(value_lit) => {
+                          frame_output_add(
+                            output,
+                            property,
+                            ExpandedValue::Value(
+                              frame_language_lowered_lit(value_lit),
+                            ),
+                          )
+                          lowered = true
+                        }
+                        _ => ()
+                      }
+                    }
+                  _ => ()
+                }
+              None => ()
+            }
+            if !lowered {
+              frame_output_add(output, property, item)
+            }
+          }
+        ExpandedValue::List(items, ..) => {
+          let list_patterns : Array[ExpandedValue] = match
+            frame_property_values(frame_node, property) {
+            Some(fvs) =>
+              match fvs.get(0) {
+                Some(ExpandedValue::List(ps, ..)) => ps
+                _ => []
+              }
+            None => []
+          }
+          let out_items : Array[ExpandedValue] = []
+          frame_trace(
+            state,
+            "  LIST " +
+            property +
+            " patterns=" +
+            list_patterns.length().to_string() +
+            " items=" +
+            items.length().to_string(),
+          )
+          for listitem in items {
+            match listitem {
+              ExpandedValue::Node(ref_node) =>
+                match ref_node.id {
+                  Some(ref_id) => {
+                    let mut node_pattern : ExpandedNode? = None
+                    for one_pattern in list_patterns {
+                      match one_pattern {
+                        ExpandedValue::Node(pn) =>
+                          if !frame_is_value_pattern(pn) {
+                            node_pattern = Some(pn)
+                            break
+                          }
+                        _ => ()
+                      }
+                    }
+                    match node_pattern {
+                      Some(_) =>
+                        frame_trace(state, "  LISTITEM node-embed " + ref_id)
+                      None =>
+                        if list_patterns.is_empty() {
+                          frame_trace(state, "  LISTITEM synth-embed " + ref_id)
+                        } else {
+                          frame_trace(state, "  LISTITEM DROP " + ref_id)
+                        }
+                    }
+                    let sub_frame : ExpandedNode = match node_pattern {
+                      Some(pattern) => pattern
+                      None =>
+                        if list_patterns.is_empty() {
+                          frame_synthesized_pattern(
+                            embed, explicit, require_all,
+                          )
+                        } else {
+                          continue
+                        }
+                    }
+                    let saved_embedded = state.embedded
+                    state.embedded = true
+                    frame_invoke(state, [ref_id], sub_frame, Values(out_items))
+                    state.embedded = saved_embedded
+                  }
+                  None => ()
+                }
+              ExpandedValue::Value(_) => out_items.push(listitem)
+              _ => out_items.push(listitem)
+            }
+          }
+          match state.probe {
+            Some(t) => {
+              let n_s = StringBuilder()
+              for oi in out_items {
+                match oi {
+                  ExpandedValue::Value(lit) => {
+                    n_s.write_string("V(")
+                    n_s.write_string(lit.value)
+                    n_s.write_string(") ")
+                  }
+                  ExpandedValue::Node(nn) => {
+                    n_s.write_string("N(")
+                    n_s.write_string(probe_id_text(nn))
+                    n_s.write_string(") ")
+                  }
+                  ExpandedValue::List(_, ..) => n_s.write_string("L ")
+                }
+              }
+              state.probe = Some(
+                t +
+                "  LIST-OUT " +
+                property +
+                " n=" +
+                out_items.length().to_string() +
+                " [" +
+                n_s.to_string() +
+                "]\n",
+              )
+            }
+            None => ()
+          }
+          frame_output_add(
+            output,
+            property,
+            ExpandedValue::List(out_items, index=None),
+          )
+        }
+      }
+    }
+  }
+}
+
+///|
+/// 帧缺位性质 @preserve 发射（含 @type default 注入）
+fn frame_invoke_preserve_defaults(
+  state : FrameState,
+  output : ExpandedNode,
+  frame_node : ExpandedNode,
+) -> Unit {
+  for frame_pair in frame_node.properties {
+    let property = frame_pair.0
+    if property.get_char(0) is Some('@') {
+      if property is "@type" && output.types.is_empty() {
+        for type_value in frame_pair.1 {
+          match type_value {
+            ExpandedValue::Node(pattern_node) =>
+              match frame_property_values(pattern_node, "@default") {
+                Some(default_values) =>
+                  match default_values.get(0) {
+                    Some(ExpandedValue::Value(lit)) =>
+                      if !output.types.contains(lit.value) {
+                        output.types.push(lit.value)
+                      }
+                    _ => ()
+                  }
+                None => ()
+              }
+            _ => ()
+          }
+        }
+      }
+      continue
+    }
+    let mut already = match frame_property_values(output, property) {
+      Some(existing) => !existing.is_empty()
+      None => false
+    }
+    if !already {
+      for out_pair in output.properties {
+        if !out_pair.1.is_empty() {
+          match state.compaction_terms.get(out_pair.0) {
+            Some(term_iri) => if term_iri == property { already = true }
+            None => ()
+          }
+        }
+      }
+    }
+    if already {
+      continue
+    }
+    let property_frame : ExpandedNode? = match frame_pair.1.get(0) {
+      Some(ExpandedValue::Node(pattern)) => Some(pattern)
+      _ => None
+    }
+    let omit = match property_frame {
+      Some(pf) => frame_flag_word(pf, "@omitDefault") is Some("true")
+      None => false
+    }
+    if omit {
+      continue
+    }
+    let preserved : Array[ExpandedValue] = match property_frame {
+      Some(pf) =>
+        match frame_property_values(pf, "@default") {
+          Some(default_values) => {
+            let copy : Array[ExpandedValue] = []
+            for v in default_values {
+              copy.push(v)
+            }
+            copy
+          }
+          None => [literal_of("@null", None)]
+        }
+      None => [literal_of("@null", None)]
+    }
+    frame_output_add(
+      output,
+      property,
+      ExpandedValue::Node({
+        id: None,
+        types: [],
+        properties: [("@preserve", preserved)],
+        reverse_props: [],
+        graph: None,
+        included: None,
+        index: None,
+      }),
+    )
+  }
+}
+
+///|
+/// 帧 @reverse 臂（flattened subjects 反扫 + 反向递归嵌入）
+fn frame_invoke_reverse(
+  state : FrameState,
+  subject_map : Map[String, ExpandedNode],
+  id : String,
+  frame_node : ExpandedNode,
+  output : ExpandedNode,
+) -> Unit {
+  let reverse_subjects = subject_map.keys().collect()
+  reverse_subjects.sort()
+  for rev_pair in frame_node.reverse_props {
+    let rev_prop = rev_pair.0
+    let sub_frame : ExpandedNode = match rev_pair.1.get(0) {
+      Some(ExpandedValue::Node(pattern)) => pattern
+      _ => frame_empty_pattern()
+    }
+    let rev_items : Array[ExpandedValue] = []
+    for other_id in reverse_subjects {
+      if other_id == id {
+        continue
+      }
+      match subject_map.get(other_id) {
+        Some(other_node) => {
+          let mut points = false
+          for v in frame_node_values(other_node, rev_prop) {
+            match v {
+              ExpandedValue::Node(ref_node) =>
+                match ref_node.id {
+                  Some(ref_id) => if ref_id == id { points = true }
+                  None => ()
+                }
+              _ => ()
+            }
+          }
+          if points {
+            let saved_embedded = state.embedded
+            state.embedded = true
+            frame_invoke(state, [other_id], sub_frame, Values(rev_items))
+            state.embedded = saved_embedded
+          }
+        }
+        None => ()
+      }
+    }
+    output.reverse_props.push((rev_prop, rev_items))
   }
 }

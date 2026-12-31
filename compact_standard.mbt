@@ -1287,52 +1287,7 @@ fn compact_node_jv(
     active
   }
   let pairs : Array[(String, JsonValue)] = []
-  // @id 键走 term 词形（关键字别名 term——#t0008 oracle："uri":"@id" →
-  // "uri" 作键；无别名回落 "@id" 字面）
-  let id_key = compact_iri_word("@id", true, false, true, scoped, options)
-  match node.id {
-    Some(id) =>
-      // 词形走 value_chain（base 轨——type-scoped @base 传导至本节点值位，
-      // §8.59/#tc015 oracle：typed-base 下 "#typed-id" 片段相对）
-      pairs.push(
-        (
-          id_key,
-          JsonValue::String(
-            compact_iri_word(id, true, false, true, value_chain, options),
-          ),
-        ),
-      )
-    None => ()
-  }
-  if node.types.length() > 0 {
-    // @type 键走 term 词形（关键字别名——#t0022 oracle："type":"@type" →
-    // "type" 作键；无别名回落 "@type" 字面）
-    let type_key = compact_iri_word("@type", true, false, true, scoped, options)
-    let types : Array[JsonValue] = []
-    for t in node.types {
-      // @type 值渲染走 outer 链（#tc014 oracle——nullification 后 vocab
-      // 存续；type-scoped 只管键选择，值词形随外层——双链分立同款）
-      types.push(
-        JsonValue::String(
-          // @type 词形不走文档相对化（#t0066——类型位只经 term/
-          // vocab，oracle 全绝对）
-          compact_iri_word(t, true, true, false, active, options),
-        ),
-      )
-    }
-    // 别名 term 带 @container @set ⇒ 恒数组（#t0105 oracle；#t0106
-    // oracle——1.0 模式数组塌缩不受 @set 容器约束）
-    let type_set = match scoped.terms.get(type_key) {
-      Some(td) =>
-        td.container is Some(Set) && options.processing_mode is JsonLd11
-      None => false
-    }
-    if options.compact_arrays && types.length() == 1 && !type_set {
-      pairs.push((type_key, types[0]))
-    } else {
-      pairs.push((type_key, JsonValue::Array(types)))
-    }
-  }
+  append_id_types_compacted(node, scoped, active, value_chain, options, pairs)
   // @nest 归组账（td.nest → 组内 pairs——#tn001 oracle："p2":{"@nest":
   // "@nest"} → "@nest":{"p2":"v2"}；nest 键 = 关键字位原样 / term 名原样）
   let nest_groups : Map[String, Array[(String, JsonValue)]] = Map([])
@@ -2009,181 +1964,13 @@ fn compact_node_jv(
     Some(ix) => pairs.push(("@index", JsonValue::String(ix)))
     None => ()
   }
-  match node.included {
-    Some(incs) => {
-      // @included 面（#tin01 oracle：alias term "included" 作键、内容恒数组）
-      let arr : Array[JsonValue] = []
-      for inc in incs {
-        match compact_node_jv(inc, active, options) {
-          Ok(jv) => arr.push(jv)
-          Err(e) => return Err(e)
-        }
-      }
-      let included_key = compact_iri_word(
-        "@included", true, false, true, active, options,
-      )
-      // @included 单值解包为对象形（#tin02/#tin04/#tin05 oracle——与
-      // @graph 关键词条恒数组分叉：REC 出形位不同）；别名 term 带
-      // @container @set ⇒ 恒数组（#tin01 oracle）
-      let included_set = match active.terms.get(included_key) {
-        Some(itd) => itd.container is Some(Set)
-        None => false
-      }
-      if options.compact_arrays && arr.length() == 1 && !included_set {
-        pairs.push((included_key, arr[0]))
-      } else {
-        pairs.push((included_key, JsonValue::Array(arr)))
-      }
-    }
-    None => ()
+  match append_included_and_graph(node, active, options, pairs) {
+    Ok(_) => ()
+    Err(e) => return Err(e)
   }
-  match node.graph {
-    Some(items) => {
-      let arr : Array[JsonValue] = []
-      for it in items {
-        match it {
-          ExpandedValue::Node(child) =>
-            match compact_node_jv(child, active, options) {
-              Ok(jv) => arr.push(jv)
-              Err(e) => return Err(e)
-            }
-          _ => ()
-        }
-      }
-      // 节点自身 @graph 关键词条 = as-array 恒真（REC 12.8.5——active
-      // property = @graph 时 as array；#t0016 oracle——成员带 @id 保数组。
-      // 塌缩只发生在值位渲染的数组步——compact_node_graph_value_jv）
-      pairs.push(("@graph", JsonValue::Array(arr)))
-    }
-    None => ()
-  }
-  // @reverse 正向提升（#t0033/#t0050 oracle——reverse term 匹配 → 普通属性；
-  // 无匹配 → "@reverse" 包裹形保真）；映射容器 reverse 走归组账
-  let rev_map_names : Array[String] = []
-  let rev_map_subs : Map[String, Array[(String, JsonValue)]] = Map([])
-  let rev_pairs : Array[(String, JsonValue)] = []
-  for pair in node.reverse_props {
-    let cands = compact_term_candidates(pair.0, true, active)
-    if cands.length() > 0 {
-      let rev_name = cands[0]
-      let rev_td : TermDefinition? = match active.terms.get(rev_name) {
-        Some(t) => Some(t)
-        None => None
-      }
-      // reverse term 带映射容器 ⇒ 反转值走映射归组（#t0036 oracle——
-      // @reverse + @container @index → 键化出形）
-      let rev_is_map = match rev_td {
-        Some(t) =>
-          match t.container {
-            Some(Id) | Some(Type) | Some(Index) | Some(Language) => true
-            _ => false
-          }
-        None => false
-      }
-      if rev_is_map {
-        match rev_td {
-          Some(t) =>
-            for v in pair.1 {
-              match compact_map_entry(v, t, active, options) {
-                Some((subkey, rendered)) => {
-                  let existed = rev_map_subs.contains(rev_name)
-                  match rev_map_subs.get(rev_name) {
-                    Some(arr) => arr.push((subkey, rendered))
-                    None => rev_map_subs[rev_name] = [(subkey, rendered)]
-                  }
-                  if !existed {
-                    rev_map_names.push(rev_name)
-                  }
-                }
-                None =>
-                  match
-                    compact_property_pair(pair.0, true, [v], active, options) {
-                    Ok(pair_out) => pairs.push(pair_out)
-                    Err(e) => return Err(e)
-                  }
-              }
-            }
-          None => ()
-        }
-      } else {
-        // 值级最短词形排名分键（#t0044 oracle——dave→knows 全词、
-        // DefinedTerm→knowsVocab exact 词；同 IRI 双 term 按值拆键；
-        // compact_reverse_split_pairs 双路复用）
-        match
-          compact_reverse_split_pairs(pair.0, cands, pair.1, active, options) {
-          Ok(split_pairs) =>
-            for split_pair in split_pairs {
-              pairs.push(split_pair)
-            }
-          Err(e) => return Err(e)
-        }
-      }
-    } else {
-      // 无 @reverse 定义 term：正向 term 逐值分键（#t0044 第二路——
-      // @type @id/@vocab 普通 term 在 @reverse 位同 IRI 双候选按值拆键，
-      // 出形保 @reverse 包裹）；无正向候选落整体渲染兜底
-      let fwd_cands = compact_term_candidates(pair.0, false, active)
-      if fwd_cands.length() > 0 {
-        match
-          compact_reverse_split_pairs(
-            pair.0,
-            fwd_cands,
-            pair.1,
-            active,
-            options,
-          ) {
-          Ok(split_pairs) =>
-            for split_pair in split_pairs {
-              rev_pairs.push(split_pair)
-            }
-          Err(e) => return Err(e)
-        }
-      } else {
-        match compact_property_pair(pair.0, false, pair.1, active, options) {
-          Ok(pair_out) => rev_pairs.push(pair_out)
-          Err(e) => return Err(e)
-        }
-      }
-    }
-  }
-  if rev_pairs.length() > 0 {
-    pairs.push(("@reverse", JsonValue::Object(rev_pairs)))
-  }
-  // reverse 映射组出键（#t0036——子键归并，组内单值塌缩随 compactArrays）
-  for name in rev_map_names {
-    match rev_map_subs.get(name) {
-      Some(entries) => {
-        let sub_pairs : Array[(String, JsonValue)] = []
-        let sub_keys : Array[String] = []
-        let sub_vals : Map[String, Array[JsonValue]] = Map([])
-        for entry in entries {
-          match sub_vals.get(entry.0) {
-            Some(arr) => arr.push(entry.1)
-            None => {
-              sub_vals[entry.0] = [entry.1]
-              sub_keys.push(entry.0)
-            }
-          }
-        }
-        for sub in sub_keys {
-          match sub_vals.get(sub) {
-            Some(arr) => {
-              let out = if options.compact_arrays && arr.length() == 1 {
-                arr[0]
-              } else {
-                JsonValue::Array(arr)
-              }
-              sub_pairs.push((sub, out))
-            }
-            None => ()
-          }
-        }
-        // reverse 映射组出键的原 push（拆错位 nest
-        // 接线时被一并抹除——#t0036 isKnownBy 顶层提升位）
-        pairs.push((name, JsonValue::Object(sub_pairs)))
-      }
-      None => ()
-    }
+  match append_reverse_compacted(node, active, options, pairs) {
+    Ok(_) => ()
+    Err(e) => return Err(e)
   }
   Ok(JsonValue::Object(pairs))
 }
@@ -2728,4 +2515,228 @@ fn compact_list_bare_fit(
   } else {
     false
   }
+}
+
+///|
+/// 节点 @id/@type 键与值压缩出形
+fn append_id_types_compacted(
+  node : ExpandedNode,
+  scoped : ActiveContext,
+  active : ActiveContext,
+  value_chain : ActiveContext,
+  options : JsonLdOptions,
+  pairs : Array[(String, JsonValue)],
+) -> Unit {
+  let id_key = compact_iri_word("@id", true, false, true, scoped, options)
+  match node.id {
+    Some(id) =>
+      pairs.push(
+        (
+          id_key,
+          JsonValue::String(
+            compact_iri_word(id, true, false, true, value_chain, options),
+          ),
+        ),
+      )
+    None => ()
+  }
+  if node.types.length() > 0 {
+    let type_key = compact_iri_word("@type", true, false, true, scoped, options)
+    let types : Array[JsonValue] = []
+    for t in node.types {
+      types.push(
+        JsonValue::String(
+          compact_iri_word(t, true, true, false, active, options),
+        ),
+      )
+    }
+    let type_set = match scoped.terms.get(type_key) {
+      Some(td) =>
+        td.container is Some(Set) && options.processing_mode is JsonLd11
+      None => false
+    }
+    if options.compact_arrays && types.length() == 1 && !type_set {
+      pairs.push((type_key, types[0]))
+    } else {
+      pairs.push((type_key, JsonValue::Array(types)))
+    }
+  }
+}
+
+///|
+/// 节点 @included / @graph 键出形
+fn append_included_and_graph(
+  node : ExpandedNode,
+  active : ActiveContext,
+  options : JsonLdOptions,
+  pairs : Array[(String, JsonValue)],
+) -> Result[Unit, JsonLdError] {
+  match node.included {
+    Some(incs) => {
+      let arr : Array[JsonValue] = []
+      for inc in incs {
+        match compact_node_jv(inc, active, options) {
+          Ok(jv) => arr.push(jv)
+          Err(e) => return Err(e)
+        }
+      }
+      let included_key = compact_iri_word(
+        "@included", true, false, true, active, options,
+      )
+      let included_set = match active.terms.get(included_key) {
+        Some(itd) => itd.container is Some(Set)
+        None => false
+      }
+      if options.compact_arrays && arr.length() == 1 && !included_set {
+        pairs.push((included_key, arr[0]))
+      } else {
+        pairs.push((included_key, JsonValue::Array(arr)))
+      }
+    }
+    None => ()
+  }
+  match node.graph {
+    Some(items) => {
+      let arr : Array[JsonValue] = []
+      for it in items {
+        match it {
+          ExpandedValue::Node(child) =>
+            match compact_node_jv(child, active, options) {
+              Ok(jv) => arr.push(jv)
+              Err(e) => return Err(e)
+            }
+          _ => ()
+        }
+      }
+      pairs.push(("@graph", JsonValue::Array(arr)))
+    }
+    None => ()
+  }
+  Ok(())
+}
+
+///|
+/// 节点 @reverse 正向提升 / 映射归组 / 包裹保真
+fn append_reverse_compacted(
+  node : ExpandedNode,
+  active : ActiveContext,
+  options : JsonLdOptions,
+  pairs : Array[(String, JsonValue)],
+) -> Result[Unit, JsonLdError] {
+  let rev_map_names : Array[String] = []
+  let rev_map_subs : Map[String, Array[(String, JsonValue)]] = Map([])
+  let rev_pairs : Array[(String, JsonValue)] = []
+  for pair in node.reverse_props {
+    let cands = compact_term_candidates(pair.0, true, active)
+    if cands.length() > 0 {
+      let rev_name = cands[0]
+      let rev_td : TermDefinition? = match active.terms.get(rev_name) {
+        Some(t) => Some(t)
+        None => None
+      }
+      let rev_is_map = match rev_td {
+        Some(t) =>
+          match t.container {
+            Some(Id) | Some(Type) | Some(Index) | Some(Language) => true
+            _ => false
+          }
+        None => false
+      }
+      if rev_is_map {
+        match rev_td {
+          Some(t) =>
+            for v in pair.1 {
+              match compact_map_entry(v, t, active, options) {
+                Some((subkey, rendered)) => {
+                  let existed = rev_map_subs.contains(rev_name)
+                  match rev_map_subs.get(rev_name) {
+                    Some(arr) => arr.push((subkey, rendered))
+                    None => rev_map_subs[rev_name] = [(subkey, rendered)]
+                  }
+                  if !existed {
+                    rev_map_names.push(rev_name)
+                  }
+                }
+                None =>
+                  match
+                    compact_property_pair(pair.0, true, [v], active, options) {
+                    Ok(pair_out) => pairs.push(pair_out)
+                    Err(e) => return Err(e)
+                  }
+              }
+            }
+          None => ()
+        }
+      } else {
+        match
+          compact_reverse_split_pairs(pair.0, cands, pair.1, active, options) {
+          Ok(split_pairs) =>
+            for split_pair in split_pairs {
+              pairs.push(split_pair)
+            }
+          Err(e) => return Err(e)
+        }
+      }
+    } else {
+      let fwd_cands = compact_term_candidates(pair.0, false, active)
+      if fwd_cands.length() > 0 {
+        match
+          compact_reverse_split_pairs(
+            pair.0,
+            fwd_cands,
+            pair.1,
+            active,
+            options,
+          ) {
+          Ok(split_pairs) =>
+            for split_pair in split_pairs {
+              rev_pairs.push(split_pair)
+            }
+          Err(e) => return Err(e)
+        }
+      } else {
+        match compact_property_pair(pair.0, false, pair.1, active, options) {
+          Ok(pair_out) => rev_pairs.push(pair_out)
+          Err(e) => return Err(e)
+        }
+      }
+    }
+  }
+  if rev_pairs.length() > 0 {
+    pairs.push(("@reverse", JsonValue::Object(rev_pairs)))
+  }
+  for name in rev_map_names {
+    match rev_map_subs.get(name) {
+      Some(entries) => {
+        let sub_pairs : Array[(String, JsonValue)] = []
+        let sub_keys : Array[String] = []
+        let sub_vals : Map[String, Array[JsonValue]] = Map([])
+        for entry in entries {
+          match sub_vals.get(entry.0) {
+            Some(arr) => arr.push(entry.1)
+            None => {
+              sub_vals[entry.0] = [entry.1]
+              sub_keys.push(entry.0)
+            }
+          }
+        }
+        for sub in sub_keys {
+          match sub_vals.get(sub) {
+            Some(arr) => {
+              let out = if options.compact_arrays && arr.length() == 1 {
+                arr[0]
+              } else {
+                JsonValue::Array(arr)
+              }
+              sub_pairs.push((sub, out))
+            }
+            None => ()
+          }
+        }
+        pairs.push((name, JsonValue::Object(sub_pairs)))
+      }
+      None => ()
+    }
+  }
+  Ok(())
 }
