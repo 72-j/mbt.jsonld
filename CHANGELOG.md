@@ -1,5 +1,20 @@
 ## 未发布
 
+### 变更（Breaking）
+
+- **API 收口**：公共面仅保留高层入口 + 稳定数据类型（`JsonValue` / `JsonLdOptions` /
+  `JsonLdError` / `JsonLdQuad` / `RdfTerm` / `RdfLiteral` / `HtmlScriptSource` /
+  `ProcessingMode` / `C14nHashAlgorithm` / `JcsError`）；上下文、展开 AST、
+  `ContextFlags` / `ContainerType` / `LanguageMember`、`StandardExpander`、内部 traits、
+  `JsonLdStep` 与路由表转为包内私有（继续由 wbtest 直测）。
+- **suite helper 迁移**：`json_canonical` / `canonical_for_suite` /
+  `isomorphic_for_suite` 迁至 `thy1016/jsonld/test_support` 子包，库根不再导出。
+- **JsonLdQuad 结构化 RDF 词项**：`JsonLdQuad` 改为 opaque 类型，配套
+  `subject()` / `predicate()` / `object()` / `graph()` 访问器与 `to_nquads()`；
+  新增 `RdfTerm`（`Iri` / `BlankNode` / `Literal(RdfLiteral)`）及
+  `RdfTerm::to_nquads()`；toRDF 内部直接发射结构化词项，不再让 N-Quads 字符串拆解
+  成为事实上的公共 API。
+
 ### 修正
 
 - **顶层标量/嵌套数组边界**：`expand_element` / `expand_value` 返回 `Option`

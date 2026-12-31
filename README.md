@@ -20,6 +20,8 @@ RDFC-1.0 数据集规范化、JCS（RFC 8785）规范化 JSON 序列化，以及
   `quickcheck`（MoonBit 模块级依赖，消费者也会解析）。
 - 强类型错误面：`JsonLdError` 九变体 + `JcsError`，实现 `Show`/`message()`
   便于直接插值与按变体 match。
+- 结构化 RDF 输出：`JsonLdQuad` 为 opaque 类型（`subject()/predicate()/object()/graph()`
+  访问器 + `to_nquads()`），词项为 `RdfTerm`（`Iri` / `BlankNode` / `Literal(RdfLiteral)`）。
 
 ## 安装
 
@@ -72,12 +74,16 @@ match @jsonld.compact_document(doc, context, opts) {
 
 ### toRDF / fromRDF
 
-`to_rdf_document` 产出 `JsonLdQuad` 数组（术语为 N-Quads 形字符串）；
-`from_rdf_document` 的输入为 N-Quads 文本。
+`to_rdf_document` 产出结构化 `JsonLdQuad` 数组（`RdfTerm` 词项，`to_nquads()`
+可导出单行 N-Quads）；`from_rdf_document` 的输入为 N-Quads 文本。
 
 ```moonbit
 match @jsonld.to_rdf_document(doc, opts) {
-  Ok(quads) => println("quads: \{quads.length()}")
+  Ok(quads) => {
+    for quad in quads {
+      println(quad.to_nquads())
+    }
+  }
   Err(err) => println("toRDF failed: \{err}")
 }
 
@@ -139,9 +145,14 @@ let loader = url => fetch_document(url)
 | `html_script_source` | HTML `<script type="application/ld+json">` 抽取 |
 | `rdfc10_canonicalize_with_hash` | RDFC-1.0 规范化（Sha256 / Sha384） |
 | `jcs_serialize` | JCS（RFC 8785）规范化序列化直出 |
-| `json_canonical` / `render_json` | JSON 归一化（比对用途，非 JCS）/ JSON 序列化 |
-| `canonical_for_suite` / `isomorphic_for_suite` | 套件比对辅助（规范化形 / 数据集同构） |
-| `jsonld_iri_routes` / `jsonld_keyword_routes` | IRI / 关键字词表路由自省 |
+| `render_json` | JSON 序列化（`JsonValue` → JSON 文本） |
+| `JsonLdQuad` / `RdfTerm` / `RdfLiteral` | 结构化 RDF 四元组与词项（opaque quad + 访问器 + `to_nquads()`） |
+
+公共 API 面 = 上述高层入口 + 稳定数据类型（`JsonValue` / `JsonLdOptions` /
+`JsonLdError` / `JsonLdQuad` / `RdfTerm` / `RdfLiteral` / `HtmlScriptSource` /
+`ProcessingMode` / `C14nHashAlgorithm` / `JcsError`）。上下文、展开 AST、flags/enums、
+状态机与路由表均为内部实现。测试辅助（`json_canonical` / `canonical_for_suite` /
+`isomorphic_for_suite`）在 `thy1016/jsonld/test_support` 子包，不属于主库公共 API。
 
 ## 错误面
 
@@ -210,7 +221,7 @@ moon test
 
 - **字面集守恒**：`to_rdf(from_rdf(台账))` 输出的 quad 键集与台账键集等值
   （空白节点标签在键面规约 `_:*` → `_:B`）；
-- **图同构守恒**：两轮 `from_rdf` 产物经 `isomorphic_for_suite` 判定同构，
+- **图同构守恒**：两轮 `from_rdf` 产物经 `test_support.isomorphic_for_suite` 判定同构，
   空白节点结构身份保真。
 
 状态机 `Empty —Seed→ Ledgered`，环上 `AppendQuad`（载荷选取六条 quad 池：IRI

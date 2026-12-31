@@ -3159,7 +3159,7 @@ N-Quads 解析/发射双面 + fromRDF 节点图构建皆在同包）。**开工 
 |---|---|---|
 | `frame_debug` 族（frame_debug + probe_value_text / debug_show_error / has_top_level_graph） | 真调用点 = **0**（役62 收紧后仅存壳） | **删除**（184 行死件；役62 红线「仅测试/零调用不留 pub」的首例兑现；生产 caller probe_id_text 保留） |
 | `flatten_document` / `flatten_document_with_context` 双入口 | REC 9.1 flatten(input, context, options) 本是**单入口可选参**；双入口是役56 分叉遗产 | **合一**：`flatten_document(text, context?, options)`——context 缺省 = 展平直出（数组形）；给定 = 展平后以该 context 压缩（恒 map 形含 @graph，API 形制逐入口定案不变） |
-| `canonical_for_suite` / `isomorphic_for_suite` | 依赖 priv 内部件（规范化比对 / bnode 双射），**无「pub 限测试域」可见性可用**（黑盒 `_test.mbt` 伪包只见 pub——审计结论） | **定位改判留 pub**：doc 改写为「JSON-LD 文档比对/同构判定（通用功能）；『suite』系历史名非用途限定」 |
+| `canonical_for_suite` / `isomorphic_for_suite` | 依赖内部件（规范化比对 / bnode 双射） | **迁至 `thy1016/jsonld/test_support` 子包**（API 收口役；库根不再导出，黑盒测试与 quicktest 经子包调用） |
 | `rdfc10_canonicalize_with_hash` | RDFC-1.0 规范入口（库特征非 harness 专用）；役62「非通用 API 承诺」随定位拍板解除 | **定位改判留 pub**：doc 改写（规范入口 + `_with_hash` 换哈希族接缝，真调用点在册） |
 
 ### 9.2 render_json 晋 pub（开工前钉③「谁是真调用点」）
