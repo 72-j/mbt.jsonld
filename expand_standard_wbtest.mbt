@@ -185,10 +185,10 @@ test "contract smoke: hooks implement real behavior" {
   )
   // resolve_base 已实现（②批）：无 base = 相对值原样保留（value 位语义）——烟雾待办项翻转
   assert_true(IriExpander::resolve_base(e, active, "t") is Ok("t"))
-  match IriExpander::lookup_term(e, active, "t") {
-    Err(InvalidValue("term not defined")) | Err(Unsupported(_)) => ()
-    _ => fail("lookup_term missing term: expected error")
-  }
+  assert_true(
+    IriExpander::lookup_term(e, active, "t")
+    is Err(InvalidValue("term not defined")),
+  )
 }
 
 ///|
