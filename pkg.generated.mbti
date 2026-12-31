@@ -179,6 +179,7 @@ pub(all) struct JsonLdOptions {
   use_native_types : Bool
   use_rdf_type : Bool
 }
+pub fn JsonLdOptions::default() -> Self
 
 #derive(@debug.Debug)
 pub(all) struct JsonLdQuad {

@@ -28,20 +28,7 @@ fn six_algorithm_report() -> String {
     #|{
     #|  "context": "unused"
     #|}
-  let options : @jsonld.JsonLdOptions = {
-    base: None,
-    expand_context: None,
-    processing_mode: @jsonld.ProcessingMode::JsonLd11,
-    load_context: None,
-    rdf_direction: None,
-    produce_generalized_rdf: false,
-    compact_arrays: true,
-    compact_to_relative: true,
-    frame_expansion: false,
-    omit_graph: false,
-    use_native_types: false,
-    use_rdf_type: false,
-  }
+  let options : @jsonld.JsonLdOptions = @jsonld.JsonLdOptions::default()
   // ① expand：IRI 全解析 + 词表归一
   let expanded = match @jsonld.expand_document(document, options) {
     Ok(value) => @jsonld.render_json(value)

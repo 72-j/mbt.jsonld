@@ -87,6 +87,27 @@ pub(all) struct JsonLdOptions {
 }
 
 ///|
+/// 选项默认值（REC JsonLdOptions 缺省：base/expand_context/load_context/
+/// rdf_direction=None，processing_mode=JsonLd11，compact_arrays/
+/// compact_to_relative=true，其余 false）。
+pub fn JsonLdOptions::default() -> JsonLdOptions {
+  {
+    base: None,
+    expand_context: None,
+    processing_mode: JsonLd11,
+    load_context: None,
+    rdf_direction: None,
+    produce_generalized_rdf: false,
+    compact_arrays: true,
+    compact_to_relative: true,
+    frame_expansion: false,
+    omit_graph: false,
+    use_native_types: false,
+    use_rdf_type: false,
+  }
+}
+
+///|
 /// [0079] 消警：Debug 派生的 to_repr 显式升格
 pub extend JsonLdQuad with @moonbitlang/core/debug.Debug::{to_repr}
 

@@ -71,6 +71,23 @@ test "e9b: error message and Show interpolation" {
 }
 
 ///|
+test "e9c: JsonLdOptions::default REC defaults" {
+  let opts = JsonLdOptions::default()
+  assert_true(opts.base is None)
+  assert_true(opts.expand_context is None)
+  assert_true(opts.processing_mode is JsonLd11)
+  assert_true(opts.load_context is None)
+  assert_true(opts.rdf_direction is None)
+  assert_true(!opts.produce_generalized_rdf)
+  assert_true(opts.compact_arrays)
+  assert_true(opts.compact_to_relative)
+  assert_true(!opts.frame_expansion)
+  assert_true(!opts.omit_graph)
+  assert_true(!opts.use_native_types)
+  assert_true(!opts.use_rdf_type)
+}
+
+///|
 test "e7: expandContext faces (59/72/74)" {
   // 非对象外部 context（59 内层 None）→ 无 @context 成员同径（74）→ 初始兜底
   let o1 = { ..eng7_options(), expand_context: Some(String("junk")), }

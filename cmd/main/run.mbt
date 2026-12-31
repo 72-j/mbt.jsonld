@@ -22,28 +22,14 @@ async fn dispatch(invocation : CliInvocation) -> Unit {
 }
 
 ///|
-/// 选项构造：全字段显式（跨包构造规则）；错误面 / 语义全在库侧。
-/// 缺省与套件 harness 同款（compact_arrays=true / frame_expansion=false）。
+/// 选项构造：库默认值 + CLI 覆写（base / processing_mode）；错误面 / 语义全在库侧。
 fn make_options(base : String?, mode_1_0 : Bool) -> @jsonld.JsonLdOptions {
   let processing_mode = if mode_1_0 {
     @jsonld.ProcessingMode::JsonLd10
   } else {
     @jsonld.ProcessingMode::JsonLd11
   }
-  {
-    base,
-    expand_context: None,
-    processing_mode,
-    load_context: None,
-    rdf_direction: None,
-    produce_generalized_rdf: false,
-    compact_arrays: true,
-    compact_to_relative: true,
-    frame_expansion: false,
-    omit_graph: false,
-    use_native_types: false,
-    use_rdf_type: false,
-  }
+  { ..@jsonld.JsonLdOptions::default(), base, processing_mode, }
 }
 
 ///|

@@ -38,23 +38,16 @@ GitHub 镜像 <https://github.com/72-j/mbt.jsonld>；工作区多模块场景可
 
 ## 快速上手
 
-`JsonLdOptions` 需全字段显式构造：
+`JsonLdOptions` 可用默认值（REC 缺省：`processing_mode=JsonLd11`、
+`compact_arrays` / `compact_to_relative=true`，其余 `None`/`false`），按需覆写：
 
 ```moonbit
-let opts = @jsonld.JsonLdOptions::{
-  base: None,
-  expand_context: None,
-  processing_mode: @jsonld.ProcessingMode::JsonLd11,
-  load_context: None,
-  rdf_direction: None,
-  produce_generalized_rdf: false,
-  compact_arrays: true,
-  compact_to_relative: true,
-  frame_expansion: false,
-  omit_graph: false,
-  use_native_types: false,
-  use_rdf_type: false,
-}
+let opts = @jsonld.JsonLdOptions::default()
+// 或按需覆写（struct update）：
+// let opts = {
+//   ..@jsonld.JsonLdOptions::default(),
+//   base: Some("https://example.org/doc"),
+// }
 ```
 
 ### 展开（expand）

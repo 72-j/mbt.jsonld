@@ -10,6 +10,8 @@
   直构的 `Number(Infinity)`。
 - **错误面**：`JsonLdError` / `JcsError` 增加 `message()` 与 `Show` 实现，
   README 错误插值示例可编译。
+- **选项面**：新增 `JsonLdOptions::default()`（REC 缺省）；CLI 与 quickstart
+  改用默认值 + 按需覆写。
 - **CLI**：错误路径改用 `@env.exit(1)`（非零退出码），错误与 JCS 拒绝走 stderr，
   stdout 保净。
 - **文档/CI**：README 测试计数与 `suite-review.txt` 对齐（1444 = plain 1443 +
